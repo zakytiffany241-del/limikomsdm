@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIMIKO MSDM dan Akademik · Prototipe 21.0</title>
+<meta name="claude:search" content="Prototipe aplikasi manajemen pesantren: data pegawai, absensi, cuti, penggajian, penilaian kinerja, serta portal siswa dan wali murid untuk materi, kuis, ujian, poin, dan izin keluar. Dipakai dengan memilih peran di halaman masuk. Tampilan dasbor biru dengan data contoh. Mirip aplikasi sekolah atau HRIS.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F3F6FB;--card:#fff;--ink:#12203F;--mut:#66748F;--line:#E4EAF5;--blue:#2457D6;--navy:#0E2A73;--gold:#F59E0B;--green:#0F8F5C;--red:#E5484D;--pale:#EEF3FD;--gpale:#E7F6EF;--opale:#FFF4E0;--rpale:#FDECEC;--s1:#1E4FD0;--s2:#1B3B96;--navhi:#fff;--navhifg:#1B3B96;--inp:#F2F6FE;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;margin:0}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;min-height:100vh}
+.side{width:250px;flex:none;background:var(--s2);color:#fff;padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;z-index:30}
+.lg{display:flex;align-items:center;gap:10px;padding:4px 6px 12px;font-weight:800;font-size:18px}
+.lg .m{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center}
+.lg button{margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;display:none}
+.gl{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.75;padding:12px 10px 4px;cursor:pointer;background:none;border:0;color:#fff;width:100%}
+.n{display:flex;gap:11px;align-items:center;background:none;border:0;color:#fff;padding:9px 11px;border-radius:10px;cursor:pointer;width:100%;text-align:left;font-weight:600;font-size:13px}
+.n:hover{background:rgba(255,255,255,.12)}.n.on{background:var(--navhi);color:var(--navhifg);font-weight:800}
+.main{flex:1;min-width:0}
+.hd{background:var(--card);padding:12px max(16px,env(safe-area-inset-right,0px)) 12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hd h1{margin:0;font-size:16px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bdg{font-size:10.5px;font-weight:700;background:var(--gpale);color:var(--green);padding:2px 9px;border-radius:99px}
+.hd small{color:var(--mut);font-size:11.5px}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sync{border:1px solid var(--green);color:var(--green);background:var(--gpale);border-radius:9px;padding:6px 11px;font-weight:700;font-size:11.5px}
+.pill{background:var(--blue);color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:800;display:flex;gap:7px;align-items:center;cursor:pointer}
+.bell{position:relative;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--card)}
+.bell::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--red);border-radius:50%}
+.me{display:flex;gap:9px;align-items:center;cursor:pointer;background:none;border:0;color:var(--ink);text-align:left}
+.av{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.me b{display:block;font-size:12.5px}.me small{display:block;color:var(--blue);font-size:11px}
+.bc{background:var(--navy);color:#fff;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}
+.bc b{color:#FFD27A}.bc .s{opacity:.85}
+.gh{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:5px 11px;font-weight:700;cursor:pointer;font-size:11.5px}
+.body{padding:16px max(16px,env(safe-area-inset-right,0px)) 60px 20px;display:grid;gap:14px;max-width:1500px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.ch{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.ic{width:32px;height:32px;border-radius:10px;background:var(--pale);color:var(--blue);display:grid;place-items:center;flex:none}
+.ic.g{background:var(--gpale);color:var(--green)}.ic.o{background:var(--opale);color:var(--gold)}.ic.r{background:var(--rpale);color:var(--red)}
+.ch b{font-size:14px;display:block}.ch small{color:var(--mut);font-size:11px}
+.ch .rt{margin-left:auto;display:flex;gap:6px;align-items:center}
+.greet{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.greet h2{margin:0;font-size:21px;font-weight:800}.greet p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:2px;background:var(--pale);border-radius:12px;padding:4px;flex-wrap:wrap;align-items:center}
+.tabs .l{font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--mut);padding:0 10px;text-transform:uppercase}
+.tabs button{border:0;background:none;color:var(--ink);padding:6px 11px;border-radius:9px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff;font-weight:800}
+.seg{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0}.kp b{overflow-wrap:anywhere}
+.kp>div{padding:6px 18px;border-left:1px solid var(--line)}.kp>div:first-child{border:0;padding-left:4px}
+.kp small{display:flex;gap:7px;align-items:center;color:var(--ink);font-size:13px}
+.kp b{font-size:28px;font-weight:800;display:block;margin-top:6px}.kp b i{font-style:normal;font-size:12.5px;color:var(--mut);font-weight:500}
+.kp em{font-style:normal;font-size:11px;color:var(--green);font-weight:600}.kp em.r{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--mut);margin:0 0 6px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:800}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--pale);color:var(--blue)}
+.tag.ok{background:var(--gpale);color:var(--green)}.tag.no{background:var(--rpale);color:var(--red)}.tag.wa{background:var(--opale);color:#B26A00}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:800}
+.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.y{background:var(--gold);color:#3A2600}.btn.o{background:var(--card);color:var(--blue);border:1px solid var(--line)}.btn.s{padding:5px 10px;font-size:12px}
+.hero{background:#EAF2FF;color:#fff;border-radius:16px;padding:18px 20px;display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.hero b{font-size:16px;display:block}.hero span{opacity:.92;font-size:12px;max-width:560px;display:block}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.fg label{display:grid;gap:4px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.fg label.w{grid-column:1/-1}
+input,select,textarea{background:var(--inp);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;text-transform:none;letter-spacing:0;font-weight:500}
+textarea{min-height:64px;resize:vertical}
+.sgm{display:flex;gap:4px}
+.sgm button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 0;font-weight:800;cursor:pointer;min-width:30px}
+.sgm button.H.on{background:var(--green);color:#fff;border-color:var(--green)}.sgm button.S.on{background:var(--gold);color:#3A2600;border-color:var(--gold)}.sgm button.I.on{background:var(--blue);color:#fff;border-color:var(--blue)}.sgm button.A.on{background:var(--red);color:#fff;border-color:var(--red)}
+.note{background:var(--opale);border-left:3px solid var(--gold);padding:10px 13px;border-radius:9px}
+.good{background:var(--gpale);border-left:3px solid var(--green);padding:10px 13px;border-radius:9px;color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}
+.it{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:var(--ink)}
+.it b{display:block}.it span{color:var(--mut);font-size:11px}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--blue)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row small{color:var(--mut);display:block;font-size:11px}
+.sw{width:42px;height:23px;border-radius:99px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--green)}.sw.on::after{left:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--green);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:50;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+/* login */
+.lw{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.lh{background:var(--navy);color:#fff;padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;background-size:18px 18px}
+.lh h2{font-size:40px;line-height:1.05;margin:0 0 16px;font-weight:800}.lh h2 em{font-style:normal;color:#FFB74D}
+.lh li{margin:8px 0;list-style:none}.lh li::before{content:"●";color:#FFB74D;margin-right:10px;font-size:9px}
+.lr{display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:var(--bg)}
+.lc{background:var(--card);border-radius:20px;padding:26px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(14,42,115,.1);display:grid;gap:12px}
+.lc h1{margin:0;font-size:24px;font-weight:800;color:var(--navy)}
+.ty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ty button{font-size:12px;padding:10px 4px}
+.ty button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-weight:600;cursor:pointer}
+.ty button.on{border:2px solid var(--blue);background:var(--pale);color:var(--navy);font-weight:800}
+@media (max-width:900px){
+.lw{grid-template-columns:1fr}.lh{display:none}
+.side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.2s}.side.open{transform:none}
+.lg button{display:block}.mb{display:grid!important}
+.hd .me div{display:none}.sync{display:none}
+}
+@media (max-width:600px){table{min-width:0!important}th,td{white-space:normal;padding:8px 6px}.kp b{font-size:22px}}
+.mb{display:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);place-items:center;cursor:pointer}
+.sc{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20}
+</style>
+<style>
+.hero{background:#EAF2FF!important;color:#1e3a8a!important;border:1px solid #cfe0ff}.hero b{color:#1e3a8a!important}.hero span{color:#334155!important;opacity:1!important}
+.hero .btn.y{background:#2563eb!important;color:#fff!important;border:0}
+.pgh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pgh h2{display:inline;font-size:22px;margin:0}
+.chip{background:#dcfce7;color:#166534;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-left:8px}.crumb{font-size:12px;color:var(--mut)}
+.av2{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:700;margin-right:6px}.ai{cursor:pointer;margin-right:6px}
+.inl select{width:auto;min-width:150px}.inl{align-items:center}
+</style>
+<div id="root"></div>
+<script>
+
+const IC={doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-4.7-5-5.3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M20 4v14h-6"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',home:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 11 3 3 5-6"/>',down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m6 15 6-6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2 4.5 4.5 0 0 1 8 2c0 6-8 11-8 11z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/>',alert:'<path d="M12 3 2 20h20zM12 10v5M12 18h.01"/>',exit:'<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>',pen:'<path d="M4 20l1-4L17 4l3 3L8 19z"/>'};
+const I=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]||IC.grid}</svg>`;
+const $=s=>document.querySelector(s);
+const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const tgl='Kamis, 19 November 2026';
+const CAB='Cabang Tasikmalaya';
+
+// ===== Menu, role, hak akses =====
+const MENU=[
+ {k:'dash',g:'Utama',t:'Dashboard MSDM',i:'dash'},
+ {k:'peg',g:'MSDM',t:'Data Pegawai dan Guru',i:'users'},
+ {k:'kontrak',g:'MSDM',t:'Kontrak dan Masa Kerja',i:'doc'},
+ {k:'absen_p',g:'MSDM',t:'Absensi Pegawai',i:'clock'},
+ {k:'cuti',g:'MSDM',t:'Cuti dan Izin',i:'cal'},
+ {k:'jam',g:'MSDM',t:'Beban Mengajar',i:'book'},
+ {k:'gaji',g:'MSDM',t:'Penggajian',i:'wallet'},
+ {k:'lap',g:'MSDM',t:'Laporan MSDM',i:'chart'},
+ {k:'saya',g:'Portal Saya',t:'Profil dan Slip Gaji',i:'user'},
+ {k:'absen_s',g:'Portal Saya',t:'Absensi dan Cuti Saya',i:'check'},
+ {k:'setmsdm',g:'Pengaturan',t:'Pengaturan MSDM',i:'edit'},
+ {k:'role',g:'Pengaturan',t:'Role dan Hak Akses',i:'shield'},
+ {k:'audit',g:'Pengaturan',t:'Audit Log MSDM',i:'lock'}
+];
+const ROLES={
+ sa:{n:'Super Admin & Mudir',s:'Mudir · Approval',u:'Tukiran, S.M., M.M',tp:'staf',d:'Semua menu, persetujuan akhir gaji'},
+ kep:{n:'Kepala Cabang',s:'Kepala Cabang · Atasan',u:'Ust. Hasan',tp:'staf',d:'Menyetujui cuti, memantau kehadiran',pid:9},
+ hrd:{n:'Admin MSDM',s:'Admin MSDM · Inputer',u:'Ibu Rina Marlina',tp:'staf',d:'Kelola pegawai, absensi, cuti, gaji',pid:10},
+ keu:{n:'Admin Keuangan / Bendahara',s:'Bendahara · Checker',u:'Bu Maryam',tp:'staf',d:'Memeriksa gaji dan jurnal'},
+ gr:{n:'Guru',s:'Guru',u:'Ust. Ahmad Fauzi',tp:'peg',d:'Portal Saya: absen, cuti, slip gaji',pid:1},
+ stf:{n:'Pegawai / Staf',s:'Staf',u:'Budi Santoso',tp:'peg',d:'Portal Saya: absen, cuti, slip gaji',pid:3}
+};
+let PERM={
+ sa:['dash','peg','kontrak','absen_p','cuti','jam','gaji','lap','setmsdm','role','audit'],
+ kep:['dash','peg','kontrak','absen_p','cuti','jam','lap','saya','absen_s'],
+ hrd:['dash','peg','kontrak','absen_p','cuti','jam','gaji','lap','setmsdm','audit','saya','absen_s'],
+ keu:['dash','gaji','lap'],
+ gr:['dash','saya','absen_s'],
+ stf:['dash','saya','absen_s']
+};
+const AKSI={peg:'Lihat · Tambah · Ubah',kontrak:'Lihat · Perpanjang',absen_p:'Lihat · Koreksi',cuti:'Setujui / Tolak',jam:'Lihat · Tarik ulang',gaji:'Sesuai lapis',lap:'Lihat · Ekspor',saya:'Data sendiri',absen_s:'Data sendiri',setmsdm:'Ubah aturan',role:'Ubah izin',audit:'Lihat',dash:'Lihat'};
+
+// ===== Data contoh =====
+const P=[
+ {id:1,nip:'198701',nuptk:'3456789012',n:'Ust. Ahmad Fauzi',jk:'L',jb:'Guru Tahfizh',unit:'Tahfizh',peran:['Guru','Musyrif'],sk:'Tetap',mulai:'01 Jul 2015',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2201',rfid:'04A1B2C3',pend:'S1 Pendidikan Agama Islam',pokok:2500000,tj:500000,jp:24,telat:2,kas:0,cuti:12,pakai:3},
+ {id:2,nip:'199003',nuptk:'5678901234',n:'Ustzh. Siti Aminah',jk:'P',jb:'Guru Matematika',unit:'MTs',peran:['Guru','Wali Kelas'],sk:'Tetap',mulai:'15 Jul 2017',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2202',rfid:'04A1B2C4',pend:'S1 Pendidikan Matematika',pokok:2600000,tj:500000,jp:28,telat:0,kas:0,cuti:12,pakai:2},
+ {id:3,nip:'199508',nuptk:'—',n:'Budi Santoso',jk:'L',jb:'Staf Tata Usaha',unit:'Tata Usaha',peran:['Staf'],sk:'Kontrak',mulai:'01 Jan 2025',akhir:'31 Des 2026',sisa:42,st:'Aktif',hp:'0812-1111-2203',rfid:'04A1B2C5',pend:'D3 Administrasi Perkantoran',pokok:2100000,tj:300000,jp:0,telat:1,kas:0,cuti:12,pakai:5},
+ {id:4,nip:'200012',nuptk:'7890123456',n:'Ustzh. Nur Aini',jk:'P',jb:'Guru Bahasa Arab',unit:'MTs',peran:['Guru'],sk:'Honorer',mulai:'10 Jan 2024',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2204',rfid:'—',pend:'S1 Pendidikan Bahasa Arab',pokok:1200000,tj:0,jp:18,telat:0,kas:0,cuti:6,pakai:1},
+ {id:5,nip:'199811',nuptk:'—',n:'Rizky Maulana',jk:'L',jb:'Kasir Mart',unit:'Usaha',peran:['Staf','Kasir'],sk:'Kontrak',mulai:'15 Des 2025',akhir:'15 Des 2026',sisa:26,st:'Aktif',hp:'0812-1111-2205',rfid:'04A1B2C7',pend:'SMA',pokok:2000000,tj:200000,jp:0,telat:3,kas:150000,cuti:12,pakai:0},
+ {id:6,nip:'199207',nuptk:'—',n:'Hendra Wijaya',jk:'L',jb:'Staf Sarpras',unit:'Sarpras',peran:['Staf'],sk:'Tetap',mulai:'01 Mar 2019',akhir:'—',sisa:null,st:'Cuti',hp:'0812-1111-2206',rfid:'04A1B2C8',pend:'SMK Teknik',pokok:2200000,tj:250000,jp:0,telat:0,kas:0,cuti:12,pakai:7},
+ {id:7,nip:'198905',nuptk:'2345678901',n:'Ust. Ridwan',jk:'L',jb:'Musyrif Asrama Putra',unit:'Keasramaan',peran:['Musyrif','Guru'],sk:'Tetap',mulai:'01 Jul 2016',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2207',rfid:'04A1B2C9',pend:'S1 Ushuluddin',pokok:2300000,tj:400000,jp:8,telat:0,kas:0,cuti:12,pakai:4},
+ {id:8,nip:'199612',nuptk:'—',n:'Ns. Dewi Lestari',jk:'P',jb:'Perawat Poskestren',unit:'Kesehatan',peran:['Staf'],sk:'Kontrak',mulai:'20 Jan 2025',akhir:'20 Jan 2027',sisa:62,st:'Aktif',hp:'0812-1111-2208',rfid:'04A1B2CA',pend:'D3 Keperawatan',pokok:2400000,tj:300000,jp:0,telat:1,kas:0,cuti:12,pakai:2},
+ {id:9,nip:'198402',nuptk:'1234567890',n:'Ust. Hasan',jk:'L',jb:'Kepala Cabang',unit:'Pimpinan',peran:['Kepala','Guru'],sk:'Tetap',mulai:'01 Jul 2012',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2209',rfid:'04A1B2CB',pend:'S2 Manajemen Pendidikan Islam',pokok:4000000,tj:1500000,jp:6,telat:0,kas:0,cuti:12,pakai:1},
+ {id:10,nip:'199109',nuptk:'—',n:'Ibu Rina Marlina',jk:'P',jb:'Admin MSDM',unit:'Tata Usaha',peran:['Staf'],sk:'Tetap',mulai:'01 Agu 2020',akhir:'—',sisa:null,st:'Aktif',hp:'0812-1111-2210',rfid:'04A1B2CC',pend:'S1 Manajemen SDM',pokok:2600000,tj:400000,jp:0,telat:0,kas:0,cuti:12,pakai:3}
+];
+const KOMP={tarifJP:30000,bpjs:4,denda:10000,toleransi:10,masuk:'07.00',pulang:'15.00',wajibJP:24};
+const RIW={1:[['01 Jul 2015','Guru Tahfizh','SK 012/YYS/VII/2015'],['01 Jul 2019','Guru Tahfizh + Musyrif','SK 044/YYS/VII/2019']],2:[['15 Jul 2017','Guru Matematika','SK 021/YYS/VII/2017'],['01 Jul 2022','Wali Kelas VII A','SK 033/YYS/VII/2022']],3:[['01 Jan 2025','Staf Tata Usaha (kontrak 2 tahun)','PKWT 002/YYS/I/2025']]};
+const DOK=['KTP','Ijazah terakhir','SK pengangkatan / kontrak','NPWP','Kartu BPJS'];
+const S={
+ hari:{1:{m:'06.52',p:null,src:'Kartu RFID'},2:{m:'07.01',p:null,src:'Aplikasi'},3:{m:'07.20',p:null,src:'Kartu RFID'},5:{m:'07.14',p:null,src:'Kartu RFID'},7:{m:'05.40',p:null,src:'Kartu RFID'},8:{m:'06.58',p:null,src:'Aplikasi'},9:{m:'06.45',p:null,src:'Kartu RFID'},10:{m:'06.55',p:null,src:'Kartu RFID'}},
+ ket:{4:'Izin',6:'Cuti'},
+ cuti:[
+  {id:1,pid:1,j:'Cuti Tahunan',w:'23–25 Nov 2026',d:3,a:'Acara keluarga di Garut',st:'Menunggu Atasan',log:[]},
+  {id:2,pid:4,j:'Izin Sakit',w:'19 Nov 2026',d:1,a:'Demam, surat dokter menyusul',st:'Menunggu MSDM',log:['Disetujui atasan · Ust. Hasan']},
+  {id:3,pid:6,j:'Cuti Tahunan',w:'13–19 Nov 2026',d:7,a:'Pulang kampung',st:'Disetujui',log:['Disetujui atasan · Ust. Hasan','Diverifikasi · Ibu Rina Marlina']},
+  {id:4,pid:3,j:'Izin Keperluan',w:'20 Okt 2026',d:1,a:'Mengurus dokumen kependudukan',st:'Disetujui',log:['Disetujui atasan · Ust. Hasan','Diverifikasi · Ibu Rina Marlina']}
+ ],
+ kor:[{id:1,pid:5,t:'17 Nov 2026',j:'Lupa absen pulang',jam:'15.05',a:'Kartu tertinggal di loker',st:'Menunggu'}],
+ gaji:{per:'November 2026',st:0,catatan:''},
+ gajiLalu:[],
+ audit:[['19 Nov 06.45','Sistem','Tap RFID masuk: Ust. Hasan'],['18 Nov 21.10','Ibu Rina Marlina','Mengubah data pegawai: Ns. Dewi Lestari (No. HP)'],['18 Nov 15.02','Bu Maryam','Melihat rincian gaji Oktober 2026'],['17 Nov 10.20','Ust. Hasan','Menyetujui izin sakit: Ustzh. Nur Aini']],
+ sel:1, slip:1, offline:false, antre:0, cutiJenis:[['Cuti Tahunan','12 hari/tahun','Mengurangi saldo','Tetap, Kontrak'],['Cuti Tahunan Honorer','6 hari/tahun','Mengurangi saldo','Honorer'],['Izin Sakit','Sesuai surat dokter','Tidak mengurangi saldo; surat dokter bila > 1 hari','Semua'],['Izin Keperluan','Maks 2 hari/pengajuan','Tidak mengurangi saldo','Semua'],['Cuti Melahirkan','3 bulan','Tidak mengurangi saldo','Pegawai perempuan'],['Cuti Haji / Umrah','Sesuai kebijakan yayasan','Tidak mengurangi saldo','Tetap']]
+};
+const REKAP={1:[22,2,0,0,1,0],2:[24,0,0,1,0,0],3:[22,1,1,0,0,0],4:[20,0,1,2,0,1],5:[21,3,0,0,0,0],6:[18,0,0,0,6,0],7:[24,0,0,0,0,0],8:[23,1,0,1,0,0],9:[24,0,0,0,0,0],10:[23,0,1,0,0,0]};
+S.gajiLalu=[['Oktober 2026',10,P.reduce((a,p)=>a+hit(p).net,0),'Disetujui','28 Okt 2026'],['September 2026',10,P.reduce((a,p)=>a+hit(p).net,0)-185000,'Disetujui','28 Sep 2026']];
+let cur=null,page='dash',openG={},side=false,ltype='staf',lrole='hrd',toastMsg='',tab={},fUnit='Semua',fSk='Semua',q='';
+
+const pg=id=>P.find(x=>x.id==id);
+const me=()=>pg(ROLES[cur].pid);
+const toast=m=>{toastMsg=m;render();clearTimeout(window._t);window._t=setTimeout(()=>{toastMsg='';render()},2600)};
+const v=id=>{const e=document.getElementById(id);return e?e.value:''};
+const allowed=()=>MENU.filter(m=>PERM[cur].includes(m.k));
+const can=k=>PERM[cur].includes(k);
+const log=a=>{if(S.audit[0]&&S.audit[0][1]==ROLES[cur].u&&S.audit[0][2]==a)return;S.audit.unshift(['19 Nov '+new Date().toTimeString().slice(0,5).replace(':','.'),ROLES[cur].u,a])};
+const telatMenit=j=>{if(!j)return 0;const [h,m]=j.split('.').map(Number);const [bh,bm]=KOMP.masuk.split('.').map(Number);return Math.max(0,(h*60+m)-(bh*60+bm))};
+
+// ===== Hitung gaji =====
+function hit(p){
+ const tjp=p.jp*KOMP.tarifJP, bp=Math.round(p.pokok*KOMP.bpjs/100), dn=p.telat*KOMP.denda;
+ const bruto=p.pokok+p.tj+tjp, pot=bp+dn+p.kas;
+ return {tjp,bp,dn,kas:p.kas,bruto,pot,net:bruto-pot};
+}
+const tot=()=>P.reduce((a,p)=>{const h=hit(p);a.b+=h.bruto;a.p+=h.pot;a.n+=h.net;a.bp+=h.bp;a.dn+=h.dn;a.k+=h.kas;return a},{b:0,p:0,n:0,bp:0,dn:0,k:0});
+const GST=['Draf','Menunggu Checker','Menunggu Approval','Disetujui'];
+
+// ===== UI helpers =====
+const card=(t,c,ic='grid',sub='',rt='',tone='')=>`<div class="card"><div class="ch"><span class="ic ${tone}">${I(ic)}</span><div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>${rt?`<div class="rt">${rt}</div>`:''}</div>${c}</div>`;
+const kp=a=>`<div class="card"><div class="kp">${a.map(x=>`<div><small>${x[3]?I(x[3]):''}${x[0]}</small><b>${x[1]}${x[4]?` <i>${x[4]}</i>`:''}</b>${x[2]?`<em class="${x[5]||''}">${x[2]}</em>`:''}</div>`).join('')}</div></div>`;
+const tbl=(h,r)=>`<div class="tw"><table${h.length<=3?' style="min-width:0"':''}><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const st=s=>`<span class="tag ${/Aktif|Disetujui|Hadir|Tepat|Lengkap|Terverifikasi|Terpasang|Selesai|Diposting/.test(s)?'ok':/Ditolak|Alpa|Habis|Belum/.test(s)?'no':/Menunggu|Cuti|Izin|Sakit|Terlambat|Draf|Segera|Kontrak|Honorer/.test(s)?'wa':''}">${s}</span>`;
+const opt=(a,val)=>a.map(x=>`<option ${x==val?'selected':''}>${x}</option>`).join('');
+const fld=(l,h,w)=>`<label class="${w?'w':''}">${l}${h}</label>`;
+const sel=(id,a,val,on)=>`<select id="${id}" ${on?`onchange="${on}"`:''}>${opt(a,val)}</select>`;
+const inp=(id,t='text',val='',ph='')=>`<input id="${id}" type="${t}" value="${val}" placeholder="${ph}">`;
+const hero=(t,s,b='')=>`<div class="hero"><div><b>${t}</b><span>${s}</span></div>${b}</div>`;
+const note=t=>`<div class="note">${t}</div>`;
+const good=t=>`<div class="good">${t}</div>`;
+const cols=(...a)=>`<div class="cols">${a.join('')}</div>`;
+const bt=(t,on,c='')=>`<button class="btn ${c}" onclick="${on}">${t}</button>`;
+function TABS(key,tabs){const names=Object.keys(tabs).filter(n=>tabs[n]);const cu=tab[key]&&names.includes(tab[key])?tab[key]:names[0];return `<div class="card" style="padding:8px"><div class="tabs" style="background:none">${names.map(x=>`<button class="${x==cu?'on':''}" onclick="tab['${key}']='${x}';render()">${x}</button>`).join('')}</div></div>`+tabs[cu]()}
+const peranTag=a=>a.map(x=>`<span class="tag" style="margin-right:4px">${x}</span>`).join('');
+const step=(i,s,label,who)=>`<div style="flex:1;min-width:140px;padding:12px;border-radius:12px;border:1px solid var(--line);background:${s>i?'var(--gpale)':s==i?'var(--opale)':'var(--card)'}"><small style="color:var(--mut);font-weight:800;letter-spacing:.06em">LAPIS ${i+1}</small><b style="display:block;margin:2px 0">${label}</b><small style="color:var(--mut)">${who}</small><div style="margin-top:6px">${s>i?st('Selesai'):s==i?st('Menunggu'):'<span class="tag">Belum</span>'}</div></div>`;
+
+// ===== Halaman =====
+const PAGES={
+dash(){
+ const r=cur, nm=ROLES[r].u;
+ const hd=`<div class="card greet"><div><h2>Assalamu'alaikum, ${nm}</h2><p>${CAB} · Menu dan tombol mengikuti role <b>${ROLES[r].s}</b>.</p></div><span class="tag">${ROLES[r].n}</span></div>`;
+ const quick=a=>card('Input Cepat',`<div style="display:flex;gap:8px;flex-wrap:wrap">${a.filter(k=>can(k)).map(k=>{const m=MENU.find(x=>x.k==k);return `<button class="btn o" onclick="go('${k}')">${I(m.i)}&nbsp; ${m.t}</button>`}).join('')}</div>`,'plus','Langsung ke halaman yang sering dipakai');
+ const hadir=Object.keys(S.hari).length, aktif=P.filter(p=>p.st=='Aktif').length;
+ const tl=Object.values(S.hari).filter(h=>telatMenit(h.m)>KOMP.toleransi).length;
+ if(r=='gr'||r=='stf'){const p=me(),h=S.hari[p.id]||{};const mine=S.cuti.filter(c=>c.pid==p.id);
+  return hd+kp([['Absen Hari Ini',h.m||'—',h.m?'Masuk via '+h.src:'Belum absen masuk','clock','',h.m?'':'r'],['Sisa Cuti',p.cuti-p.pakai,'dari '+p.cuti+' hari','cal'],['Terlambat Bulan Ini',p.telat+'×',p.telat?'Potongan '+rp(p.telat*KOMP.denda):'','alert','',p.telat?'r':''],p.jp?['Jam Mengajar',p.jp,'JP / minggu','book']:['Status',p.sk,p.akhir!='—'?'Kontrak s.d. '+p.akhir:'','user']])+cols(quick(['absen_s','saya']),card('Pengajuan Saya',mine.map(c=>`<div class="row"><div><b>${c.j}</b><small>${c.w} · ${c.d} hari</small></div>${st(c.st)}</div>`).join('')||'<p>Belum ada pengajuan.</p>','cal'));}
+ if(r=='keu'){const t=tot();
+  return hd+kp([['Gaji '+S.gaji.per,rp(t.n),'Total diterima '+P.length+' pegawai','wallet'],['Status Proses',GST[S.gaji.st],S.gaji.st==1?'Perlu Anda periksa':'','shield','',S.gaji.st==1?'r':''],['Potongan BPJS',rp(t.bp),'Disetor ke BPJS','check'],['Kasbon Mart dipotong',rp(t.k),'Dari modul Usaha','cart']])+cols(quick(['gaji','lap']),card('Riwayat Penggajian',tbl(['Periode','Pegawai','Total','Status'],S.gajiLalu.map(g=>[g[0],g[1],rp(g[2]),st(g[3])])),'chart'));}
+ const pend=S.cuti.filter(c=>(r=='kep'&&c.st=='Menunggu Atasan')||(r=='hrd'&&c.st=='Menunggu MSDM')||(r=='sa'&&/Menunggu/.test(c.st)));
+ const habis=P.filter(p=>p.sisa!==null&&p.sisa<=90);
+ return hd+kp([['Pegawai dan Guru',P.length,P.filter(p=>p.peran.includes('Guru')).length+' guru · '+P.filter(p=>!p.peran.includes('Guru')).length+' staf','users'],['Hadir Hari Ini',hadir,Math.round(hadir/aktif*100)+'% dari pegawai aktif','check'],['Terlambat',tl,'lewat '+KOMP.masuk+' + '+KOMP.toleransi+' menit','alert','',tl?'r':''],['Cuti/Izin Perlu Diproses',pend.length,r=='kep'?'Menunggu persetujuan Anda':'','cal','',pend.length?'r':''],['Kontrak Habis ≤ 90 Hari',habis.length,'','doc','',habis.length?'r':'']])+
+ (r=='sa'&&S.gaji.st==2?hero('Gaji '+S.gaji.per+' menunggu persetujuan Anda','Sudah dihitung Admin MSDM dan diperiksa Bendahara. Total diterima '+rp(tot().n)+'.',bt('Buka Penggajian',"go('gaji')",'y')):'')+
+ cols(quick(['peg','absen_p','cuti','jam','gaji','kontrak']),
+  card('Pengajuan Cuti dan Izin',pend.map(c=>`<div class="row"><div><b>${pg(c.pid).n}</b><small>${c.j} · ${c.w}</small></div>${st(c.st)}</div>`).join('')||'<p>Tidak ada yang perlu diproses.</p>','cal','',can('cuti')?`<button class="btn s o" onclick="go('cuti')">Buka</button>`:''),
+  card('Kontrak Segera Berakhir',habis.map(p=>`<div class="row"><div><b>${p.n}</b><small>${p.jb} · s.d. ${p.akhir}</small></div>${st(p.sisa<=60?'Segera '+p.sisa+' hari':p.sisa+' hari')}</div>`).join(''),'doc','Pengingat 90, 60, dan 30 hari'),
+  card('Kehadiran per Unit Hari Ini',[...new Set(P.map(p=>p.unit))].map(u=>{const a=P.filter(p=>p.unit==u),h=a.filter(p=>S.hari[p.id]).length;return `<div class="row"><small style="width:110px;color:var(--ink)">${u}</small><div class="bar"><i style="width:${h/a.length*100}%"></i></div><b>${h}/${a.length}</b></div>`}).join(''),'chart'));
+},
+
+peg(){
+ const ed=cur=='hrd'||cur=='sa';
+ const units=['Semua',...new Set(P.map(p=>p.unit))];
+ return hero('Data Induk Pegawai dan Guru','Satu data untuk absensi, kartu RFID, jadwal mengajar, dan penggajian. Satu orang dapat memegang lebih dari satu peran.',ed?bt('+ Tambah Pegawai',"tab.peg='Tambah Pegawai';render()",'y'):'')+TABS('peg',{
+ 'Daftar Pegawai':()=>{const L=P.filter(p=>(fUnit=='Semua'||p.unit==fUnit)&&(fSk=='Semua'||p.sk==fSk)&&(!q||p.n.toLowerCase().includes(q.toLowerCase())));
+  return card('Daftar Pegawai dan Guru',`<div class="fg" style="margin-bottom:12px">${fld('Cari nama',`<input value="${q}" placeholder="Ketik nama..." onchange="q=this.value;render()">`)}${fld('Unit',sel('fu',units,fUnit,"fUnit=this.value;render()"))}${fld('Status kerja',sel('fs',['Semua','Tetap','Kontrak','Honorer'],fSk,"fSk=this.value;render()"))}</div>`+tbl(['NIP','Nama','Jabatan','Peran','Status Kerja','Kartu RFID','Status',''],L.map(p=>[p.nip,`<b>${p.n}</b>`,p.jb,peranTag(p.peran),st(p.sk),p.rfid=='—'?st('Belum ada kartu'):st('Terpasang'),st(p.st),`<button class="btn s o" onclick="S.sel=${p.id};tab.peg='Profil Pegawai';render()">Detail</button>`])),'users',L.length+' dari '+P.length+' pegawai (data contoh)','<button class="btn s o" onclick="toast(\'Daftar pegawai diekspor ke Excel\')">Ekspor Excel</button>')},
+ 'Profil Pegawai':()=>{const p=pg(S.sel);if(ed)log('Melihat profil pegawai: '+p.n);const h=hit(p);
+  return cols(card(p.n,tbl(['Data','Isi'],[['NIP / NUPTK',p.nip+' / '+p.nuptk],['Jenis kelamin',p.jk=='L'?'Laki-laki':'Perempuan'],['Jabatan',p.jb],['Unit',p.unit],['Peran',peranTag(p.peran)],['Status kerja',p.sk+(p.akhir!='—'?' · s.d. '+p.akhir:'')],['Mulai bekerja',p.mulai],['Pendidikan',p.pend],['No. HP',p.hp],['UID kartu RFID',p.rfid]]),'user','Pilih pegawai lain dari Daftar Pegawai',ed?`<button class="btn s o" onclick="toast('Form ubah data pegawai dibuka')">Ubah</button>`:''),
+   card('Riwayat Jabatan',(RIW[p.id]||[[p.mulai,p.jb,'—']]).map(x=>`<div class="row"><div><b>${x[1]}</b><small>${x[0]} · ${x[2]}</small></div></div>`).join(''),'chart'),
+   card('Dokumen Kepegawaian',DOK.map((d,i)=>`<div class="row"><div><b>${d}</b><small>${i<3||p.id%2?'PDF · terenkripsi':'Belum diunggah'}</small></div>${i<3||p.id%2?st('Lengkap'):st('Belum diunggah')}</div>`).join(''),'shield','Disimpan terenkripsi, akses tercatat'),
+   cur=='sa'||cur=='hrd'?card('Komponen Gaji',tbl(['Komponen','Jumlah'],[['Gaji pokok',rp(p.pokok)],['Tunjangan jabatan',rp(p.tj)],['Tunjangan JP ('+p.jp+' JP)',rp(h.tjp)]]),'wallet','Hanya Admin MSDM, Bendahara, dan Mudir'):'')},
+ 'Tambah Pegawai':ed?()=>card('Tambah Pegawai / Guru',`<div class="lab">Biodata</div><div class="fg">${fld('Nama lengkap',inp('f_n'))}${fld('Jenis kelamin',sel('f_jk',['Laki-laki','Perempuan']))}${fld('NIK',inp('f_nik','text','','16 digit'))}${fld('No. HP',inp('f_hp'))}${fld('Pendidikan terakhir',inp('f_pd'))}</div><div class="lab" style="margin-top:14px">Kepegawaian</div><div class="fg">${fld('NIP',inp('f_nip'))}${fld('NUPTK (guru)',inp('f_nu'))}${fld('Jabatan',inp('f_jb','text','','Guru Tahfizh'))}${fld('Unit',sel('f_u',units.slice(1)))}${fld('Status kerja',sel('f_sk',['Tetap','Kontrak','Honorer']))}${fld('Akhir kontrak (bila kontrak)',inp('f_ak','date'))}${fld('Gaji pokok',inp('f_gp','number','2000000'))}${fld('Tunjangan jabatan',inp('f_tj','number','0'))}</div><div class="lab" style="margin-top:14px">Peran (boleh lebih dari satu)</div><div style="display:flex;gap:14px;flex-wrap:wrap">${['Guru','Musyrif','Wali Kelas','Staf','Kasir','Kepala'].map(x=>`<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="f_pr" value="${x}" style="width:auto"> ${x}</label>`).join('')}</div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${bt('Simpan Pegawai','savePeg()','g')}${bt('Batal',"tab.peg='Daftar Pegawai';render()",'o')}</div>`+`<div style="margin-top:12px">${note('Akun login dibuat otomatis dengan role sesuai peran. Kartu RFID dipasang dari modul Kartu RFID.')}</div>`,'plus'):null,
+ 'Impor Excel':ed?()=>card('Impor Data Pegawai dari Excel',`<ol style="margin:0 0 12px;padding-left:18px;line-height:1.9"><li>Unduh template Excel (kolom wajib: Nama, NIP, Jabatan, Unit, Status kerja, Mulai bekerja).</li><li>Isi data, satu baris satu pegawai.</li><li>Unggah; sistem memvalidasi dan menampilkan baris yang salah sebelum disimpan.</li></ol><div style="display:flex;gap:8px;flex-wrap:wrap">${bt('Unduh Template',"toast('Template_Impor_Pegawai.xlsx diunduh')",'o')}${bt('Unggah File',"tab.imp=1;render()")}</div>`+(tab.imp?`<div style="margin-top:12px">${tbl(['Baris','Nama','Hasil'],[['2','Ahmad Syarif',st('Terverifikasi')],['3','Fitri Handayani',st('Terverifikasi')],['4','(kosong)',st('Ditolak')+' Nama wajib diisi'],['5','Yusuf Hamdani',st('Ditolak')+' NIP sudah dipakai']])}<div style="margin-top:8px">${note('2 baris valid siap disimpan, 2 baris perlu diperbaiki. Data hanya disimpan setelah dikonfirmasi.')}</div></div>`:''),'doc'):null
+ })},
+
+kontrak(){
+ const ed=cur=='hrd'||cur=='sa';const K=P.filter(p=>p.sk!='Tetap');
+ return kp([['Pegawai Tetap',P.filter(p=>p.sk=='Tetap').length,'','users'],['Kontrak',P.filter(p=>p.sk=='Kontrak').length,'','doc'],['Honorer',P.filter(p=>p.sk=='Honorer').length,'','user'],['Habis ≤ 30 hari',P.filter(p=>p.sisa!==null&&p.sisa<=30).length,'','alert','','r'],['Habis ≤ 90 hari',P.filter(p=>p.sisa!==null&&p.sisa<=90).length,'','clock','','r']])+
+ card('Kontrak dan Masa Kerja',tbl(['Nama','Jabatan','Status','Mulai','Berakhir','Sisa','Masa kerja',''],[...K,...P.filter(p=>p.sk=='Tetap')].map(p=>[`<b>${p.n}</b>`,p.jb,st(p.sk),p.mulai,p.akhir,p.sisa===null?'—':st((p.sisa<=60?'Segera ':'')+p.sisa+' hari'),(2026-+p.mulai.slice(-4))+' tahun',p.sisa!==null&&ed?`<button class="btn s" onclick="perpanjang(${p.id})">Perpanjang</button> <button class="btn s o" onclick="toast('Surat pemberitahuan kontrak berakhir dibuat untuk ${p.n}')">Tidak diperpanjang</button>`:''])),'doc','Pengingat otomatis ke Admin MSDM dan Kepala pada 90, 60, dan 30 hari sebelum berakhir')+
+ note('Pegawai honorer tanpa tanggal berakhir tetap dicatat. Perpanjangan membuat dokumen kontrak baru dan tercatat di riwayat jabatan serta audit log.');
+},
+
+absen_p(){
+ const ed=cur=='hrd'||cur=='sa';
+ return TABS('abp',{
+ 'Hari Ini':()=>{const rows=P.map(p=>{const h=S.hari[p.id];const k=S.ket[p.id];const t=h?telatMenit(h.m):0;return [`<b>${p.n}</b>`,p.unit,h?h.m:'—',h&&h.p?h.p:'—',h?h.src:'—',h?(t>KOMP.toleransi?st('Terlambat '+t+' mnt'):st('Hadir')):k?st(k):st('Belum absen')]});
+  return cols(card('Simulasi Tap Kartu RFID',`<div class="fg">${fld('Pegawai',sel('t_p',P.map(p=>p.n)))}${fld('Jam',inp('t_j','text','07.05'))}</div><div style="margin-top:12px;display:flex;gap:8px">${bt('Tap Masuk',"tap('m')",'g')}${bt('Tap Pulang',"tap('p')",'o')}</div><div style="margin-top:10px">${note('Di lapangan, pegawai menempelkan kartu di reader gerbang atau absen dari aplikasi LIMIKO Guru/Pegawai. Data tetap tercatat saat internet putus dan tersinkron setelah online.')}</div>`,'clock','Reader Mifare 13,56 MHz'),
+   card('Aturan Hari Ini',tbl(['Aturan','Nilai'],[['Jam masuk',KOMP.masuk],['Jam pulang',KOMP.pulang],['Toleransi terlambat',KOMP.toleransi+' menit'],['Potongan per keterlambatan',rp(KOMP.denda)],['Verifikasi lokasi aplikasi','Wi-Fi lembaga atau radius 100 m']]),'shield','Diatur di Pengaturan MSDM'))+card('Rekap Kehadiran Hari Ini',tbl(['Nama','Unit','Masuk','Pulang','Sumber','Status'],rows),'check',tgl)},
+ 'Rekap Bulanan':()=>card('Rekap Kehadiran Oktober 2026',tbl(['Nama','Hadir','Terlambat','Izin','Sakit','Cuti','Alpa','% Hadir'],P.map(p=>{const r=REKAP[p.id];const hk=r[0]+r[2]+r[3]+r[4]+r[5];return [`<b>${p.n}</b>`,r[0],r[1]?st(r[1]+'×'):'0',r[2],r[3],r[4],r[5]?st(r[5]+' hari Alpa'):'0',Math.round(r[0]/hk*100)+'%']})),'chart','24 hari kerja · dasar potongan keterlambatan di Penggajian','<button class="btn s o" onclick="toast(\'Rekap kehadiran Oktober diekspor ke Excel\')">Ekspor Excel</button>'),
+ 'Jadwal Kerja':()=>card('Jadwal dan Shift Kerja',tbl(['Kelompok','Hari kerja','Masuk','Pulang','Berlaku untuk'],[['Guru dan Staf Umum','Sabtu–Kamis','07.00','15.00','Guru, Tata Usaha, Sarpras, MSDM'],['Musyrif','Setiap hari (bergilir)','05.30','21.30','Musyrif asrama, jadwal piket'],['Poskestren','Shift pagi/sore','07.00 / 14.00','14.00 / 21.00','Perawat'],['Mart','Shift pagi/sore','06.30 / 13.30','13.30 / 20.30','Kasir Mart']]),'cal','Hari libur mengikuti kalender akademik (tanggal Hijriah)'),
+ 'Koreksi Absensi':()=>card('Pengajuan Koreksi Absensi',tbl(['Pegawai','Tanggal','Jenis','Jam','Alasan','Status',''],S.kor.map(k=>[pg(k.pid).n,k.t,k.j,k.jam,k.a,st(k.st),k.st=='Menunggu'&&ed?`<button class="btn s g" onclick="korDec(${k.id},'Disetujui')">Setujui</button> <button class="btn s r" onclick="korDec(${k.id},'Ditolak')">Tolak</button>`:''])),'edit','Diajukan pegawai dari Portal Saya; data asli tidak ditimpa, koreksi tercatat di audit')
+ })},
+
+cuti(){
+ const r=cur;
+ return TABS('cuti',{
+ 'Pengajuan':()=>card('Pengajuan Cuti dan Izin',tbl(['Pegawai','Jenis','Tanggal','Durasi','Alasan','Status','Jejak',''],S.cuti.map(c=>{const p=pg(c.pid);const own=c.pid==ROLES[r].pid;const step=own?'':(r=='kep'||r=='sa')&&c.st=='Menunggu Atasan'&&(r=='sa'||!pg(c.pid).peran.includes('Kepala'))?'a':(r=='hrd'||r=='sa')&&c.st=='Menunggu MSDM'?'m':'';return [`<b>${p.n}</b>`,c.j,c.w,c.d+' hari',c.a,st(c.st),`<small>${c.log.join('<br>')||'—'}</small>`,step?`<button class="btn s g" onclick="cutiDec(${c.id},1)">${step=='a'?'Setujui':'Verifikasi'}</button> <button class="btn s r" onclick="cutiDec(${c.id},0)">Tolak</button>`:'']})),'cal','Alur: pegawai → atasan (Kepala; untuk Kepala: Mudir) → verifikasi Admin MSDM. Tidak dapat menyetujui pengajuan sendiri.'),
+ 'Saldo Cuti':()=>card('Saldo Cuti Tahunan 2026',tbl(['Nama','Status','Hak','Terpakai','Menunggu','Sisa'],P.map(p=>{const w=S.cuti.filter(c=>c.pid==p.id&&/Menunggu/.test(c.st)&&c.j.startsWith('Cuti Tahunan')).reduce((a,c)=>a+c.d,0);return [`<b>${p.n}</b>`,st(p.sk),p.cuti,p.pakai,w||'0',`<b>${p.cuti-p.pakai}</b>`]})),'chart','Sisa dihitung otomatis; cuti tahunan yang disetujui langsung mengurangi saldo'),
+ 'Kalender Cuti':()=>card('Pegawai Tidak Masuk Pekan Ini',['Kamis 19','Sabtu 21','Ahad 22','Senin 23','Selasa 24','Rabu 25'].map((d,i)=>{const o=i==0?['Hendra Wijaya (Cuti)','Ustzh. Nur Aini (Sakit)']:i>=3&&S.cuti.find(c=>c.id==1&&c.st=='Disetujui')?['Ust. Ahmad Fauzi (Cuti)']:[];return `<div class="row"><b style="width:90px">${d} Nov</b><small style="flex:1;color:var(--ink)">${o.join(' · ')||'—'}</small></div>`}).join('')+`<div style="margin-top:10px">${note('Kepala memakai kalender ini untuk mengatur guru pengganti. Guru yang cuti otomatis ditandai di jadwal mengajar.')}</div>`,'cal')
+ })},
+
+jam(){
+ const G=P.filter(p=>p.jp>0);
+ return hero('Beban Mengajar Semester Ganjil 2026/2027','Jam pelajaran (JP) ditarik otomatis dari jadwal di modul Akademik/Kurikulum dan menjadi dasar tunjangan JP pada penggajian.',cur=='hrd'||cur=='sa'?bt('Tarik Ulang dari Jadwal',"toast('Beban mengajar diperbarui dari jadwal Kurikulum')",'y'):'')+
+ card('Beban Mengajar per Guru',tbl(['Guru','Mapel / Kegiatan','Kelas','JP/minggu','Wajib','Selisih','Tarif/JP','Tunjangan JP'],G.map(p=>{const d=p.jp-KOMP.wajibJP;return [`<b>${p.n}</b>`,{1:'Tahfizh',2:'Matematika',4:'Bahasa Arab',7:'Halaqah Malam',9:'Fiqih'}[p.id]||'—',{1:'VII–IX',2:'VII–VIII',4:'VII',7:'Asrama Putra',9:'IX'}[p.id]||'—',p.jp,p.sk=='Tetap'&&!p.peran.includes('Kepala')&&!p.peran.includes('Musyrif')?KOMP.wajibJP:'—',p.sk=='Tetap'&&!p.peran.includes('Kepala')&&!p.peran.includes('Musyrif')?(d>0?st('+'+d+' JP lebih'):d<0?st(d+' JP kurang'):'0'):'—',rp(KOMP.tarifJP),rp(p.jp*KOMP.tarifJP)]})),'book','Dasar dari jadwal Akademik')+
+ note('Aturan contoh: tunjangan JP = JP per minggu × tarif per JP. Kekurangan JP guru tetap ditampilkan sebagai peringatan untuk Kepala, tidak memotong gaji otomatis. Rumus final ditetapkan lembaga di Pengaturan MSDM.');
+},
+
+gaji(){
+ const g=S.gaji,t=tot();const lock=g.st>0;
+ const act=cur=='hrd'&&g.st==0?bt('Hitung dan Ajukan ke Bendahara','gajiStep(1)','y'):cur=='keu'&&g.st==1?bt('Sudah Diperiksa, Teruskan ke Mudir','gajiStep(2)','y'):cur=='sa'&&g.st==2?bt('Setujui dan Terbitkan Slip','gajiStep(3)','y'):'';
+ const back=(cur=='keu'&&g.st==1)||(cur=='sa'&&g.st==2)?bt('Kembalikan ke Admin MSDM','gajiStep(0)','r'):'';
+ return hero('Penggajian '+g.per,'Gaji dihitung dari data pegawai, beban mengajar, absensi, dan kasbon Mart, lalu melewati persetujuan tiga lapis sebelum slip terbit dan jurnal masuk ke Keuangan.',`<div style="display:flex;gap:8px;flex-wrap:wrap">${back}${act}</div>`)+
+ TABS('gj',{
+ 'Proses Gaji':()=>card('Status Persetujuan',`<div style="display:flex;gap:10px;flex-wrap:wrap">${step(0,g.st,'Inputer','Admin MSDM menghitung')}${step(1,g.st,'Checker','Bendahara memeriksa')}${step(2,g.st,'Approval','Mudir menyetujui')}</div><div style="margin-top:12px">${g.st==3?good('Gaji '+g.per+' disetujui. '+P.length+' slip terbit di Portal Saya dan jurnal gaji sudah masuk ke Keuangan/BukuKas.'):g.catatan?note(g.catatan):note('Periode: 1–30 November 2026. Data absensi dikunci pada tanggal 25. Setelah diajukan, rincian tidak dapat diubah kecuali dikembalikan.')}</div>`,'shield','',st(GST[g.st]))+kp([['Total Bruto',rp(t.b),'','wallet'],['Total Potongan',rp(t.p),'BPJS, keterlambatan, kasbon','alert','','r'],['Total Diterima',rp(t.n),P.length+' pegawai','check'],['Slip Terbit',g.st==3?P.length:0,g.st==3?'Tampil di Portal Saya':'Setelah Approval','doc']])+card('Riwayat Periode',tbl(['Periode','Pegawai','Total diterima','Status','Disetujui'],S.gajiLalu.map(x=>[x[0],x[1],rp(x[2]),st(x[3]),x[4]])),'chart'),
+ 'Rincian Gaji':()=>{log('Melihat rincian gaji '+g.per);return card('Rincian Gaji '+g.per,tbl(['Nama','Pokok','Tunj. jabatan','Tunj. JP','BPJS '+KOMP.bpjs+'%','Terlambat','Kasbon Mart','Diterima'],P.map(p=>{const h=hit(p);return [`<b>${p.n}</b>`,rp(p.pokok),rp(p.tj),rp(h.tjp),rp(h.bp),h.dn?rp(h.dn)+` <small>(${p.telat}×)</small>`:'—',h.kas?rp(h.kas):'—',`<b>${rp(h.net)}</b>`]}).concat([['<b>Total</b>','','','',`<b>${rp(t.bp)}</b>`,`<b>${rp(t.dn)}</b>`,`<b>${rp(t.k)}</b>`,`<b>${rp(t.n)}</b>`]])),'wallet',lock?'Terkunci, sedang dalam proses persetujuan':'Masih dapat diubah oleh Admin MSDM',lock?st('Terkunci'):'<button class="btn s o" onclick="toast(\'Komponen tambahan (lembur, bonus, THR) ditambahkan per pegawai\')">+ Komponen</button>')},
+ 'Slip Gaji':()=>{const p=pg(S.slip),h=hit(p);return cols(card('Pilih Pegawai',`<div class="fg">${fld('Pegawai',`<select onchange="S.slip=+this.value;render()">${P.map(x=>`<option value="${x.id}" ${x.id==S.slip?'selected':''}>${x.n}</option>`).join('')}</select>`)}</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${bt('Cetak PDF',"toast('Slip gaji dicetak')",'o')}${bt('Kirim ke WhatsApp',"toast('Slip dikirim ke WhatsApp "+p.hp+" (berkas terkunci tanggal lahir)')",'g')}</div>`+(g.st<3?`<div style="margin-top:10px">${note('Slip '+g.per+' baru terbit ke pegawai setelah disetujui Mudir. Ini pratinjau.')}</div>`:''),'user'),slipCard(p,h,g.per))},
+ 'Jurnal Keuangan':()=>card('Jurnal Gaji ke Keuangan / BukuKas',tbl(['Akun','Debit','Kredit'],[['5-101 Beban Gaji Pokok',rp(P.reduce((a,p)=>a+p.pokok,0)),''],['5-102 Beban Tunjangan Jabatan',rp(P.reduce((a,p)=>a+p.tj,0)),''],['5-103 Beban Tunjangan Mengajar',rp(P.reduce((a,p)=>a+hit(p).tjp,0)),''],['2-201 Utang BPJS Ketenagakerjaan/Kesehatan','',rp(t.bp)],['4-901 Pendapatan Lain (Potongan Keterlambatan)','',rp(t.dn)],['1-301 Piutang Kasbon Mart','',rp(t.k)],['1-102 Bank Operasional (gaji dibayar)','',rp(t.n)],['<b>Jumlah</b>',`<b>${rp(t.b)}</b>`,`<b>${rp(t.bp+t.dn+t.k+t.n)}</b>`]]),'chart',g.st==3?'Jurnal sudah diposting otomatis':'Diposting otomatis setelah lapis Approval',st(g.st==3?'Diposting':'Draf'))+note('Kode akun contoh. Pemetaan akun mengikuti bagan akun di modul Keuangan lembaga.'),
+ 'Komponen Gaji':()=>card('Komponen Gaji Lembaga',tbl(['Komponen','Jenis','Dasar hitung','Sumber data'],[['Gaji pokok','Pendapatan','Nominal per pegawai','Data Pegawai'],['Tunjangan jabatan','Pendapatan','Nominal per jabatan','Data Pegawai'],['Tunjangan mengajar (JP)','Pendapatan','JP/minggu × '+rp(KOMP.tarifJP),'Beban Mengajar'],['Lembur / piket tambahan','Pendapatan','Jam × tarif','Absensi (opsional)'],['THR / bonus','Pendapatan','Ditambahkan per periode','Manual'],['Potongan BPJS','Potongan',KOMP.bpjs+'% gaji pokok','Pengaturan'],['Potongan keterlambatan','Potongan',rp(KOMP.denda)+' per kali','Absensi Pegawai'],['Insentif kinerja semester','Pendapatan','Sesuai predikat penilaian kinerja','Penilaian Kinerja'],['Kasbon / belanja Mart','Potongan','Saldo kasbon periode','Modul Usaha (Mart)']]),'grid','Diatur di Pengaturan MSDM')
+ })},
+
+lap(){
+ const L=[['Rekap kehadiran pegawai bulanan','Absensi','Excel'],['Daftar keterlambatan dan alpa','Absensi','Excel'],['Rekap cuti dan izin per pegawai','Cuti','Excel'],['Saldo cuti tahunan','Cuti','Excel'],['Beban mengajar per guru','Beban Mengajar','Excel'],['Rekap gaji per periode','Penggajian','Excel'],['Slip gaji massal','Penggajian','PDF'],['Daftar kontrak akan berakhir','Kontrak','Excel'],['Data induk pegawai lengkap','Pegawai','Excel']].filter(x=>cur=='keu'?x[1]=='Penggajian':cur=='kep'?x[1]!='Penggajian':true);
+ return card('Laporan MSDM',tbl(['Laporan','Sumber','Format',''],L.map(x=>[x[0],x[1],x[2],`<button class="btn s o" onclick="toast('${x[0]} disiapkan (${x[2]})')">Unduh</button>`])),'chart','Semua laporan dapat difilter per periode, unit, dan status kerja')+(cur=='keu'?note('Role Bendahara hanya melihat laporan penggajian.'):'');
+},
+
+saya(){
+ const p=me();const h=hit(p);log('Membuka Portal Saya');
+ return cols(card('Profil Saya',tbl(['Data','Isi'],[['Nama',p.n],['NIP / NUPTK',p.nip+' / '+p.nuptk],['Jabatan',p.jb],['Peran',peranTag(p.peran)],['Status',p.sk+(p.akhir!='—'?' · s.d. '+p.akhir:'')],['Mulai bekerja',p.mulai],['No. HP',p.hp]]),'user','',`<button class="btn s o" onclick="toast('Permintaan ubah data dikirim ke Admin MSDM')">Ajukan Perubahan</button>`),
+  slipCard(p,h,'Oktober 2026',true),
+  card('Riwayat Slip',tbl(['Periode','Diterima','Status',''],[[S.gaji.per,S.gaji.st==3?rp(h.net):'—',st(S.gaji.st==3?'Disetujui':'Dalam proses'),S.gaji.st==3?`<button class="btn s o" onclick="toast('Slip ${S.gaji.per} diunduh')">Unduh</button>`:''],['Oktober 2026',rp(h.net),st('Disetujui'),`<button class="btn s o" onclick="toast('Slip Oktober 2026 diunduh')">Unduh</button>`],['September 2026',rp(h.net-20000),st('Disetujui'),`<button class="btn s o" onclick="toast('Slip September 2026 diunduh')">Unduh</button>`]]),'doc'),
+  card('Dokumen Saya',DOK.map((d,i)=>`<div class="row"><b>${d}</b>${i<3||p.id%2?st('Lengkap'):`<button class="btn s" onclick="toast('Unggah ${d}')">Unggah</button>`}</div>`).join(''),'shield'))+note('Portal Saya hanya menampilkan data milik akun yang login. Permintaan data pegawai lain ditolak oleh server.');
+},
+
+absen_s(){
+ const p=me();const h=S.hari[p.id]||{};const mine=S.cuti.filter(c=>c.pid==p.id);
+ return cols(card('Absen Hari Ini',`<p style="font-size:15px">Masuk: <b>${h.m||'—'}</b> &nbsp;·&nbsp; Pulang: <b>${h.p||'—'}</b></p><div style="display:flex;gap:8px;flex-wrap:wrap">${bt('Absen Masuk',"selfAbs('m')",'g')}${bt('Absen Pulang',"selfAbs('p')")}${bt(S.offline?'Kembali Online':'Simulasikan Offline',"S.offline=!S.offline;if(!S.offline&&S.antre){toast(S.antre+' absen tersinkron ke server');S.antre=0}else render()",'o')}</div><div style="margin-top:10px">${S.offline?note('Mode offline: absen disimpan di HP ('+S.antre+' antre) dan dikirim otomatis saat online.'):good('Lokasi terverifikasi: Wi-Fi Pondok Al-Ikhlas.')}</div>`,'clock','Atau tempel kartu RFID di reader gerbang'),
+  card('Ajukan Cuti / Izin',`<div class="fg">${fld('Jenis',sel('f_j',['Cuti Tahunan','Izin Sakit','Izin Keperluan']))}${fld('Tanggal',inp('f_w','text','30 Nov–1 Des 2026'))}${fld('Durasi (hari)',inp('f_d','number','2'))}${fld('Alasan',`<textarea id="f_a"></textarea>`,1)}${fld('Lampiran (surat dokter, dll.)','<input type="file">',1)}</div><div style="margin-top:12px">${bt('Kirim Pengajuan','saveCuti()','g')}</div><div style="margin-top:10px"><small style="color:var(--mut)">Sisa cuti tahunan: <b>${p.cuti-p.pakai} hari</b>. Diteruskan ke atasan lalu Admin MSDM.</small></div>`,'cal'),
+  card('Status Pengajuan Saya',mine.map(c=>`<div class="row"><div><b>${c.j}</b><small>${c.w} · ${c.d} hari</small></div>${st(c.st)}</div>`).join('')||'<p>Belum ada pengajuan.</p>','check'),
+  card('Ajukan Koreksi Absensi',`<div class="fg">${fld('Tanggal',inp('k_t','text','18 Nov 2026'))}${fld('Jenis',sel('k_j',['Lupa absen masuk','Lupa absen pulang','Tugas luar']))}${fld('Jam sebenarnya',inp('k_jam','text','15.00'))}${fld('Alasan',inp('k_a'),1)}</div><div style="margin-top:12px">${bt('Kirim Koreksi','saveKor()','o')}</div>`,'edit'),
+  card('Kehadiran Saya Oktober 2026',(()=>{const r=REKAP[p.id];return tbl(['Hadir','Terlambat','Izin','Sakit','Cuti','Alpa'],[r])})(),'chart'));
+},
+
+setmsdm(){
+ const ed=cur=='hrd'||cur=='sa';
+ return TABS('set',{
+ 'Jam Kerja dan Absensi':()=>card('Aturan Absensi',`<div class="fg">${fld('Jam masuk',inp('s_m','text',KOMP.masuk))}${fld('Jam pulang',inp('s_p','text',KOMP.pulang))}${fld('Toleransi terlambat (menit)',inp('s_t','number',KOMP.toleransi))}${fld('Potongan per keterlambatan',inp('s_d','number',KOMP.denda))}${fld('Metode absen',sel('s_me',['Kartu RFID dan aplikasi','Kartu RFID saja','Aplikasi saja']))}${fld('Verifikasi lokasi aplikasi',sel('s_vl',['Wi-Fi lembaga atau radius 100 m','Wi-Fi lembaga saja','Tanpa verifikasi']))}${fld('Tanggal kunci absensi untuk gaji',inp('s_k','number','25'))}</div>`+(ed?`<div style="margin-top:12px">${bt('Simpan Aturan','saveSet()','g')}</div>`:''),'clock'),
+ 'Jenis Cuti':()=>card('Jenis Cuti dan Izin',tbl(['Jenis','Hak','Aturan','Berlaku untuk'],S.cutiJenis),'cal','',ed?`<button class="btn s o" onclick="toast('Form jenis cuti baru dibuka')">+ Jenis</button>`:''),
+ 'Komponen Gaji':()=>card('Parameter Penggajian',`<div class="fg">${fld('Tarif per JP',inp('s_jp','number',KOMP.tarifJP))}${fld('JP wajib guru tetap',inp('s_wj','number',KOMP.wajibJP))}${fld('Potongan BPJS (% gaji pokok)',inp('s_bp','number',KOMP.bpjs))}${fld('Tanggal gajian',inp('s_tg','number','28'))}</div>`+(ed?`<div style="margin-top:12px">${bt('Simpan Parameter','savePar()','g')}</div>`:'')+`<div style="margin-top:10px">${note('Perubahan parameter berlaku untuk periode gaji yang masih Draf. Periode yang sudah diajukan tidak berubah.')}</div>`,'wallet'),
+ 'Alur Persetujuan':()=>card('Alur Persetujuan',tbl(['Proses','Lapis 1','Lapis 2','Lapis 3'],[['Cuti dan izin','Pegawai mengajukan','Atasan langsung / Kepala','Admin MSDM verifikasi saldo'],['Koreksi absensi','Pegawai mengajukan','Admin MSDM','—'],['Penggajian','Admin MSDM (Inputer)','Bendahara (Checker)','Mudir (Approval)'],['Perpanjangan kontrak','Admin MSDM','Mudir','—']]),'shield','Satu orang tidak boleh menjadi dua lapis pada transaksi yang sama')
+ })},
+
+role(){const ed=cur=='sa';const R=Object.keys(ROLES);
+ return card('Matriks Hak Akses Modul MSDM',`<div class="tw"><table><tr><th>Menu</th><th>Aksi</th>${R.map(r=>`<th>${ROLES[r].n}</th>`).join('')}</tr>${MENU.map(m=>`<tr><td><b>${m.t}</b><br><small style="color:var(--mut)">${m.g}</small></td><td><small>${AKSI[m.k]}</small></td>${R.map(r=>`<td>${ed&&m.k!='role'?`<input type="checkbox" style="width:auto" ${PERM[r].includes(m.k)?'checked':''} onchange="tp('${r}','${m.k}',this.checked)">`:PERM[r].includes(m.k)?'✓':'—'}</td>`).join('')}</tr>`).join('')}</table></div>`,'shield',ed?'Centang untuk mengubah; menu di aplikasi ikut berubah. Pemeriksaan wajib di server.':'Hanya Super Admin yang dapat mengubah')},
+
+audit(){return card('Audit Log MSDM',tbl(['Waktu','Pengguna','Aktivitas'],S.audit.slice(0,40)),'lock','Tidak dapat diubah atau dihapus. Setiap akses ke data gaji dan dokumen tercatat.')}
+};
+
+function slipCard(p,h,per,mine){return card('Slip Gaji '+per,tbl(['Komponen','Jumlah'],[['Gaji pokok',rp(p.pokok)],['Tunjangan jabatan',rp(p.tj)],['Tunjangan mengajar ('+p.jp+' JP)',rp(h.tjp)],['Potongan BPJS',rp(-h.bp)],['Potongan keterlambatan ('+p.telat+'×)',rp(-h.dn)],['Kasbon Mart',rp(-h.kas)],['<b>Diterima</b>','<b>'+rp(h.net)+'</b>']]),'wallet',p.n+' · '+p.jb,mine?`<button class="btn s o" onclick="toast('Slip ${per} diunduh (PDF)')">Unduh</button>`:'')}
+
+// ===== Aksi =====
+function go(k){page=k;side=false;render();scrollTo(0,0)}
+function tp(r,k,c){PERM[r]=c?[...new Set([...PERM[r],k])]:PERM[r].filter(x=>x!=k);log('Mengubah hak akses '+ROLES[r].n+': '+k+(c?' diberikan':' dicabut'))}
+function savePeg(){if(!v('f_n'))return toast('Isi nama dahulu');const pr=[...document.querySelectorAll('.f_pr:checked')].map(x=>x.value);const id=P.length+1;P.push({id,nip:v('f_nip')||'—',nuptk:v('f_nu')||'—',n:v('f_n'),jk:v('f_jk')=='Perempuan'?'P':'L',jb:v('f_jb')||'—',unit:v('f_u'),peran:pr.length?pr:['Staf'],sk:v('f_sk'),mulai:'19 Nov 2026',akhir:v('f_sk')=='Kontrak'&&v('f_ak')?v('f_ak'):'—',sisa:null,st:'Aktif',hp:v('f_hp')||'—',rfid:'—',pend:v('f_pd')||'—',pokok:+v('f_gp')||0,tj:+v('f_tj')||0,jp:0,telat:0,kas:0,cuti:v('f_sk')=='Honorer'?6:12,pakai:0});REKAP[id]=[0,0,0,0,0,0];log('Menambah pegawai: '+v('f_n'));tab.peg='Daftar Pegawai';toast('Pegawai ditambahkan, akun login dibuat')}
+function perpanjang(id){const p=pg(id);const y=+p.akhir.slice(-4)+1;p.akhir=p.akhir.slice(0,-4)+y;p.sisa+=365;log('Memperpanjang kontrak: '+p.n+' s.d. '+p.akhir);toast('Kontrak '+p.n+' diperpanjang s.d. '+p.akhir)}
+function tap(k){const p=P.find(x=>x.n==v('t_p'));const j=v('t_j')||'07.05';S.hari[p.id]=S.hari[p.id]||{m:null,p:null,src:'Kartu RFID'};if(k=='m'){S.hari[p.id].m=j;S.hari[p.id].src='Kartu RFID';delete S.ket[p.id]}else S.hari[p.id].p=j;log('Tap RFID '+(k=='m'?'masuk':'pulang')+': '+p.n);const t=telatMenit(j);toast(k=='m'?(t>KOMP.toleransi?p.n+' terlambat '+t+' menit':p.n+' tercatat hadir '+j):p.n+' pulang '+j)}
+function selfAbs(k){const p=me();S.hari[p.id]=S.hari[p.id]||{m:null,p:null,src:'Aplikasi'};const j=k=='m'?'06.56':'15.08';if(k=='m')S.hari[p.id].m=j;else S.hari[p.id].p=j;S.hari[p.id].src='Aplikasi';if(S.offline){S.antre++;toast('Tersimpan di HP, menunggu sinyal')}else{log('Absen '+(k=='m'?'masuk':'pulang')+' via aplikasi');toast('Absen '+(k=='m'?'masuk':'pulang')+' '+j+' tercatat')}}
+function saveCuti(){const p=me();const d=+v('f_d')||1;if(v('f_j')=='Cuti Tahunan'&&d>p.cuti-p.pakai)return toast('Sisa cuti tidak cukup ('+(p.cuti-p.pakai)+' hari)');S.cuti.unshift({id:Date.now(),pid:p.id,j:v('f_j'),w:v('f_w'),d,a:v('f_a')||'—',st:'Menunggu Atasan',log:[]});log('Mengajukan '+v('f_j'));toast('Pengajuan dikirim ke atasan')}
+function cutiDec(id,ok){const c=S.cuti.find(x=>x.id==id);const p=pg(c.pid);if(!ok){c.st='Ditolak';c.log.push('Ditolak · '+ROLES[cur].u)}else if(c.st=='Menunggu Atasan'){c.st='Menunggu MSDM';c.log.push('Disetujui atasan · '+ROLES[cur].u)}else{c.st='Disetujui';c.log.push('Diverifikasi · '+ROLES[cur].u);if(c.j=='Cuti Tahunan')p.pakai+=c.d}log((ok?'Menyetujui ':'Menolak ')+c.j+': '+p.n);toast(ok?'Pengajuan diteruskan':'Pengajuan ditolak')}
+function korDec(id,s){const k=S.kor.find(x=>x.id==id);k.st=s;if(s=='Disetujui'){S.hari[k.pid]=S.hari[k.pid]||{m:null,p:null,src:'Koreksi'}}log('Koreksi absensi '+pg(k.pid).n+': '+s);toast('Koreksi '+s.toLowerCase())}
+function saveKor(){const p=me();S.kor.unshift({id:Date.now(),pid:p.id,t:v('k_t'),j:v('k_j'),jam:v('k_jam'),a:v('k_a')||'—',st:'Menunggu'});log('Mengajukan koreksi absensi');toast('Koreksi dikirim ke Admin MSDM')}
+function gajiStep(n){const g=S.gaji;const lbl=['dikembalikan ke Admin MSDM','dihitung dan diajukan ke Bendahara','diperiksa dan diteruskan ke Mudir','disetujui, slip terbit, jurnal diposting'];g.catatan=n==0?'Dikembalikan oleh '+ROLES[cur].u+' untuk diperbaiki.':'';g.st=n;log('Gaji '+g.per+' '+lbl[n]);toast('Gaji '+g.per+' '+lbl[n])}
+function saveSet(){KOMP.masuk=v('s_m');KOMP.pulang=v('s_p');KOMP.toleransi=+v('s_t');KOMP.denda=+v('s_d');log('Mengubah aturan absensi');toast('Aturan absensi disimpan')}
+function savePar(){if(S.gaji.st>0)return toast('Periode sedang diproses; parameter berlaku periode berikutnya');KOMP.tarifJP=+v('s_jp');KOMP.wajibJP=+v('s_wj');KOMP.bpjs=+v('s_bp');log('Mengubah parameter gaji');toast('Parameter gaji disimpan')}
+function login(){cur=lrole;page='dash';render()}
+function out(){cur=null;render()}
+
+function render(){
+ const root=$('#root');
+ const tw=toastMsg?`<div class="toast">${toastMsg}</div>`:'';
+ if(!cur){
+  const roles=Object.keys(ROLES).filter(r=>ROLES[r].tp==ltype);
+  if(!roles.includes(lrole))lrole=roles[0];
+  root.innerHTML=`<div class="lw"><div class="lh"><div class="lg"><span class="m">${I('book')}</span>LIMIKO</div><div><h2>Kelola dan kembangkan SDI <em>berbasis kinerja</em></h2><p style="opacity:.85;max-width:480px">Data pegawai, absensi RFID, cuti, dan penggajian tiga lapis, ditambah struktur jabatan, KPI, penilaian kinerja empat lapis, dan tindak lanjut pembinaan.</p><ul style="padding:0"><li>Menu mengikuti peran akun</li><li>Siswa dan wali murid terhubung: presensi, nilai, poin, izin keluar</li><li>Gaji terhubung ke absensi, jadwal mengajar, dan Keuangan</li><li>Setiap tugas punya target, setiap target punya indikator</li></ul></div><small style="opacity:.8">PT LIMIKO Teknologi Pendidikan · Prototipe Modul MSDM dan Akademik 21.0 · data contoh</small></div><div class="lr"><div class="lc"><small style="font-size:14px">app.limiko.id</small><h1>Masuk ke LIMIKO MSDM</h1><div class="lab" style="margin:0">Masuk sebagai</div><div class="ty">${[['staf','Pimpinan dan Staf'],['peg','Guru dan Petugas'],['sis','Siswa dan Wali']].map(x=>`<button class="${ltype==x[0]?'on':''}" onclick="ltype='${x[0]}';render()">${x[1]}</button>`).join('')}</div><div class="note" style="font-size:12px">${ltype=='staf'?'Mudir, BPH, Kepala, Admin MSDM, dan Bendahara. Menu mengikuti peran akun.':ltype=='peg'?'Guru, pegawai, dan petugas gerbang. Guru juga mengelola materi, kuis, ujian, dan poin siswa.':'Siswa dan wali murid memantau presensi, materi, kuis, ujian, poin, dan izin keluar.'}</div><label class="fg" style="display:block"><span class="lab" style="display:block">Peran akun (simulasi)</span><select onchange="lrole=this.value">${roles.map(r=>`<option value="${r}" ${r==lrole?'selected':''}>${ROLES[r].n} · ${ROLES[r].u}</option>`).join('')}</select></label><button class="pill" style="justify-content:center;border-radius:12px;padding:13px" onclick="login()">Masuk</button><small style="color:var(--mut);text-align:center">Tanpa kata sandi. Ini simulasi untuk melihat menu per role.</small></div></div></div>${tw}`;return}
+ const a=allowed();if(!a.find(m=>m.k==page))page='dash';
+ const groups=[...new Set(a.map(m=>m.g))];
+ const cm=a.find(m=>m.k==page);
+ root.innerHTML=`${side?'<div class="sc" onclick="side=false;render()"></div>':''}<div class="app"><nav class="side ${side?'open':''}"><div class="lg"><span class="m">${I('book')}</span>Limiko<button onclick="side=false;render()" aria-label="Tutup menu">${I('menu')}</button></div><div style="padding:0 10px 8px;font-size:11px;opacity:.8;font-weight:700">${isSR()?'PORTAL SISWA DAN WALI':'MODUL MSDM'}</div>${groups.map(g=>{const op=openG[g]!==false;return `${g=='Utama'?'':`<button class="gl" onclick="openG['${g}']=${!op};render()">${g}${I(op?'up':'down')}</button>`}${op?a.filter(m=>m.g==g).map(m=>`<button class="n ${m.k==page?'on':''}" onclick="go('${m.k}')">${I(m.i)}${m.t}</button>`).join(''):''}`}).join('')}</nav><div class="main"><div class="hd"><div style="display:flex;gap:10px;align-items:center"><button class="mb" onclick="side=true;render()" aria-label="Buka menu">${I('menu')}</button><div><h1>Pondok Pesantren Al-Ikhlas · ${CAB} <span class="bdg">TA 2026/2027 Ganjil</span></h1><small>${isSR()?'LIMIKO · Portal Siswa dan Wali Murid':'LIMIKO MSDM · Kepegawaian, Kinerja SDI, dan Akademik'}</small></div></div><div class="hr"><span class="sync" style="${S.offline?'border-color:var(--gold);color:#B26A00;background:var(--opale)':''}">${S.offline?'⚠ Offline · '+S.antre+' antre':'☁ Tersinkron'}</span><span class="bell">${I('bell')}</span><button class="me" onclick="out()" title="Klik untuk ganti role"><span class="av">${ROLES[cur].u[0]}</span><div><b>${ROLES[cur].u}</b><small>${ROLES[cur].s}</small></div></button></div></div><div class="bc"><span>${I('home')} &nbsp;/&nbsp; <b>${cm.t}</b> <span class="s">&nbsp;|&nbsp; ${tgl}</span></span><span style="display:flex;gap:6px"><button class="gh" onclick="out()">Ganti Role</button></span></div><div class="body">${page=='dash'?'':`<div class="pgh"><div><h2>${cm.t}</h2> <span class="chip">${cm.g}</span></div><span class="crumb">Home / ${cm.g} / ${cm.t}</span></div>`}${PAGES[page]()}</div></div></div>${tw}`;
+}
+
+// =====================================================================
+// LIMIKO MSDM 20.0 · Sub-modul KINERJA SDI
+// Rantai: Visi-Misi → Struktur Organisasi → Peta Jabatan → Uraian Tugas
+//         → Target & KPI → Pelaksanaan → Monitoring → Penilaian → Tindak Lanjut
+// =====================================================================
+
+// ----- Menu & role tambahan -----
+(function(){
+ const at=MENU.findIndex(m=>m.k=='lap')+1;
+ MENU.splice(at,0,
+  {k:'org',g:'Kinerja SDI',t:'Organisasi dan Jabatan',i:'grid'},
+  {k:'kpi',g:'Kinerja SDI',t:'Indikator Kinerja (KPI)',i:'chart'},
+  {k:'target',g:'Kinerja SDI',t:'Rencana dan Target Kerja',i:'check'},
+  {k:'monitor',g:'Kinerja SDI',t:'Monitoring Kinerja',i:'dash'},
+  {k:'nilai',g:'Kinerja SDI',t:'Penilaian Kinerja',i:'trophy'},
+  {k:'bina',g:'Kinerja SDI',t:'Pembinaan dan Pengembangan',i:'heart'});
+ const ps=MENU.findIndex(m=>m.k=='absen_s')+1;
+ MENU.splice(ps,0,{k:'kinsaya',g:'Portal Saya',t:'Kinerja Saya',i:'trophy'});
+})();
+ROLES.bph={n:'BPH Yayasan',s:'BPH · Pemantau',u:'H. Abdul Malik',tp:'staf',d:'Memantau kinerja seluruh lembaga; persetujuan akhir penilaian Kepala dan Admin MSDM'};
+ROLES.sa.d='Semua menu; Approver gaji dan penilaian kinerja';
+ROLES.kep.d='Atasan: menyetujui cuti dan target, menilai bawahan';
+ROLES.hrd.d='Kelola pegawai, absensi, cuti, gaji; Verifikator penilaian kinerja';
+ROLES.gr.d=ROLES.stf.d='Portal Saya: absen, cuti, slip gaji, kinerja saya';
+const KIN=['org','kpi','target','monitor','nilai','bina'];
+PERM.sa.push(...KIN);
+PERM.kep.push('org','target','monitor','nilai','bina','kinsaya');
+PERM.hrd.push(...KIN,'kinsaya');
+PERM.gr.push('kinsaya');PERM.stf.push('kinsaya');
+PERM.bph=['dash','org','monitor','nilai','bina','lap'];
+Object.assign(AKSI,{org:'Lihat · Ubah (Admin MSDM, Mudir)',kpi:'Atur indikator dan bobot',target:'Usul · Setujui (atasan)',monitor:'Lihat · Verifikasi laporan kerja',nilai:'Sesuai lapis penilaian',bina:'Kelola tindak lanjut',kinsaya:'Data sendiri'});
+
+// ----- Organisasi -----
+const ORG={
+ visi:"Menjadi pesantren Qur'ani yang unggul dalam ilmu, akhlak, dan khidmah kepada umat.",
+ misi:[['M1','Menyelenggarakan pendidikan tahfizh dan diniyah yang bermutu'],['M2','Membina akhlak, adab, dan kemandirian santri'],['M3','Mengelola lembaga secara profesional, amanah, dan transparan'],['M4','Mengembangkan SDI yang kompeten dan berkhidmat']],
+ nilai:[['Ikhlas Berkhidmat','Bekerja karena Allah, melayani santri dan umat sepenuh hati'],['Profesional Berkarya','Tepat waktu, terukur, bertanggung jawab atas hasil'],["Qur'ani Menginspirasi",'Akhlak dan tutur kata menjadi teladan santri']],
+ prinsip:'Setiap orang memiliki tugas. Setiap tugas memiliki target. Setiap target memiliki indikator. Setiap pelaksanaan memiliki monitoring. Setiap kinerja memiliki penilaian. Setiap hasil penilaian memiliki tindak lanjut.'
+};
+const JAB=[
+ {k:'MDR',n:'Mudir',unit:'Pimpinan',lv:1,kel:'Pimpinan',at:'BPH Yayasan'},
+ {k:'KC',n:'Kepala Cabang',unit:'Pimpinan',lv:2,kel:'Pimpinan',at:'MDR'},
+ {k:'AMS',n:'Admin MSDM',unit:'Tata Usaha',lv:3,kel:'Staf',at:'KC'},
+ {k:'GTF',n:'Guru Tahfizh',unit:'Tahfizh',lv:4,kel:'Guru',at:'KC'},
+ {k:'GMP',n:'Guru Mata Pelajaran',unit:'MTs',lv:4,kel:'Guru',at:'KC'},
+ {k:'MSY',n:'Musyrif Asrama',unit:'Keasramaan',lv:4,kel:'Musyrif',at:'KC'},
+ {k:'STU',n:'Staf Tata Usaha',unit:'Tata Usaha',lv:4,kel:'Staf',at:'KC'},
+ {k:'KSR',n:'Kasir Mart',unit:'Usaha',lv:4,kel:'Staf',at:'KC'},
+ {k:'SPR',n:'Staf Sarpras',unit:'Sarpras',lv:4,kel:'Staf',at:'KC'},
+ {k:'PRW',n:'Perawat Poskestren',unit:'Kesehatan',lv:4,kel:'Staf',at:'KC'}
+];
+const TUGAS={
+ MDR:{t:['Menetapkan arah, program kerja, dan anggaran tahunan lembaga','Memimpin dan membina Kepala Cabang dan kepala unit','Menyetujui hasil penilaian kinerja SDI','Melaporkan kinerja lembaga kepada BPH Yayasan'],w:['Approver penggajian dan penilaian kinerja','Mengangkat dan memberhentikan pegawai atas persetujuan BPH']},
+ KC:{t:['Mengelola kegiatan pendidikan dan pengasuhan di cabang','Menyusun program kerja unit dan memantau realisasinya','Menyetujui cuti, izin, dan target kerja bawahan','Menilai kinerja bawahan secara periodik'],w:['Penilai kinerja seluruh pegawai cabang','Menyetujui laporan kerja bawahan']},
+ AMS:{t:['Mengelola data induk pegawai, kontrak, dan dokumen','Merekap absensi dan memverifikasi cuti','Menghitung dan mengajukan gaji bulanan','Memverifikasi kelengkapan dan keabsahan data penilaian kinerja'],w:['Inputer penggajian','Verifikator penilaian kinerja']},
+ GTF:{t:['Membimbing setoran hafalan santri di halaqah','Mencatat setoran dan murajaah di LIMIKO setiap hari','Mengisi jurnal mengajar dan absensi kelas','Melaporkan capaian hafalan kepada wali santri'],w:['Menentukan kelulusan setoran','Mengusulkan santri ikut ujian tasmi\'']},
+ GMP:{t:['Menyusun perangkat ajar sesuai kurikulum','Melaksanakan KBM dan mengisi jurnal mengajar','Menginput nilai dan rapor tepat waktu','Melakukan remedial untuk santri yang belum tuntas'],w:['Menentukan nilai mata pelajaran']},
+ MSY:{t:['Membina adab, ibadah, dan kedisiplinan santri asrama','Mencatat absensi asrama, poin, dan izin keluar','Mendampingi santri sakit ke Poskestren','Melaporkan perkembangan santri kepada wali kelas dan wali santri'],w:['Memberi poin pelanggaran dan prestasi','Menyetujui izin keluar harian']},
+ STU:{t:['Melayani administrasi santri, wali, dan pegawai','Mengelola surat menyurat dan arsip','Menyiapkan data untuk EMIS dan laporan lembaga'],w:['Menerbitkan surat keterangan atas persetujuan Kepala']},
+ KSR:{t:['Melayani transaksi koperasi semua metode bayar','Menutup kasir dan menyetor kas harian','Melaporkan stok menipis kepada gudang'],w:['Membatalkan transaksi dengan persetujuan Checker']},
+ SPR:{t:['Merawat sarana, gedung, dan aset wakaf','Mencatat perbaikan dan servis aset','Menyiapkan sarana kegiatan pesantren'],w:['Mengajukan permintaan perbaikan dan pembelian']},
+ PRW:{t:['Memeriksa dan merawat santri sakit','Mencatat rekam medis dan stok obat','Berkoordinasi dengan wali santri dan fasilitas kesehatan rujukan'],w:['Merujuk santri ke fasilitas kesehatan']}
+};
+const JMAP={1:'GTF',2:'GMP',3:'STU',4:'GMP',5:'KSR',6:'SPR',7:'MSY',8:'PRW',9:'KC',10:'AMS'};
+P.forEach(p=>p.jab=JMAP[p.id]);
+const jabOf=p=>JAB.find(j=>j.k==p.jab)||JAB.find(j=>j.k=='STU');
+
+// ----- Indikator kinerja -----
+const IND={
+ hadir:{n:'Kehadiran tepat waktu',ps:'Kedisiplinan',sat:'%',tgt:95,src:'Absensi Pegawai',auto:1,f:'(hadir − terlambat) ÷ (hadir + alpa)'},
+ jurnal:{n:'Jurnal mengajar terisi',ps:'Pelaksanaan Tugas',sat:'%',tgt:100,src:'Kurikulum · Jurnal',auto:1,f:'jurnal terisi ÷ jadwal mengajar'},
+ nilai:{n:'Nilai dan rapor diinput tepat waktu',ps:'Pelaksanaan Tugas',sat:'%',tgt:100,src:'Rapor',auto:1,f:'nilai masuk sebelum tenggat ÷ nilai wajib'},
+ hafal:{n:'Capaian target hafalan halaqah',ps:'Pencapaian Target',sat:'%',tgt:85,src:'Tahfizh',auto:1,f:'santri mencapai target ÷ santri halaqah'},
+ tuntas:{n:'Ketuntasan belajar santri',ps:'Pencapaian Target',sat:'%',tgt:80,src:'Rapor',auto:1,f:'santri tuntas KKM ÷ santri diampu'},
+ asrama:{n:'Absensi dan laporan asrama terinput',ps:'Pelaksanaan Tugas',sat:'%',tgt:100,src:'Keasramaan',auto:1,f:'sesi terinput ÷ sesi wajib'},
+ lapker:{n:'Laporan kerja terverifikasi',ps:'Pelaksanaan Tugas',sat:'%',tgt:100,src:'Laporan Kerja',auto:1,f:'laporan terverifikasi ÷ laporan wajib'},
+ prog:{n:'Program kerja individu tercapai',ps:'Pencapaian Target',sat:'%',tgt:100,src:'Rencana dan Target Kerja',auto:1,f:'rata-rata progres target yang disetujui'},
+ unit:{n:'Rata-rata kinerja unit',ps:'Pencapaian Target',sat:'skor',tgt:80,src:'Monitoring Kinerja',auto:1,f:'rata-rata skor sementara bawahan'},
+ respon:{n:'Cuti, izin, dan laporan diproses ≤ 2 hari',ps:'Pelaksanaan Tugas',sat:'%',tgt:100,src:'Cuti dan Izin',auto:1,f:'diproses ≤ 2 hari ÷ seluruh pengajuan'},
+ kual:{n:'Kualitas pelaksanaan tugas',ps:'Kualitas dan Profesionalitas',sat:'skala',tgt:4,src:'Penilaian atasan',auto:0,f:'skala 1–5 × 20'},
+ tj:{n:'Tanggung jawab dan profesionalitas',ps:'Kualitas dan Profesionalitas',sat:'skala',tgt:4,src:'Penilaian atasan',auto:0,f:'skala 1–5 × 20'},
+ layan:{n:'Pelayanan kepada santri, wali, dan rekan',ps:'Kualitas dan Profesionalitas',sat:'skala',tgt:4,src:'Penilaian atasan',auto:0,f:'skala 1–5 × 20'},
+ pimp:{n:'Kepemimpinan dan pembinaan tim',ps:'Kualitas dan Profesionalitas',sat:'skala',tgt:4,src:'Penilaian atasan',auto:0,f:'skala 1–5 × 20'},
+ akhlak:{n:"Akhlak dan budaya kerja (Ikhlas, Profesional, Qur'ani)",ps:'Akhlak dan Budaya',sat:'skala',tgt:4,src:'Penilaian atasan',auto:0,f:'skala 1–5 × 20'}
+};
+const STAF=[['hadir',20],['lapker',20],['prog',15],['kual',15],['tj',10],['akhlak',10],['layan',10]];
+const KPI={
+ MDR:[['hadir',10],['unit',30],['prog',20],['pimp',20],['akhlak',20]],
+ KC:[['hadir',10],['unit',25],['prog',20],['respon',10],['pimp',15],['akhlak',10],['tj',10]],
+ GTF:[['hadir',15],['jurnal',15],['nilai',10],['hafal',20],['kual',15],['tj',10],['akhlak',10],['prog',5]],
+ GMP:[['hadir',15],['jurnal',15],['nilai',15],['tuntas',15],['kual',15],['tj',10],['akhlak',10],['prog',5]],
+ MSY:[['hadir',20],['asrama',15],['prog',10],['kual',15],['tj',10],['akhlak',15],['layan',15]],
+ AMS:STAF.map(x=>[...x]),STU:STAF.map(x=>[...x]),KSR:STAF.map(x=>[...x]),SPR:STAF.map(x=>[...x]),PRW:STAF.map(x=>[...x])
+};
+const AUTO={1:{jurnal:96,nilai:100,hafal:88},2:{jurnal:100,nilai:100,tuntas:84},4:{jurnal:78,nilai:80,tuntas:71},7:{asrama:97},9:{respon:92}};
+const LKB={3:[20,18],5:[22,15],6:[16,15],8:[20,20],10:[24,23]};
+const PRED=[[90,'Istimewa','ok'],[80,'Sangat Baik','ok'],[70,'Baik',''],[60,'Cukup','wa'],[0,'Perlu Pembinaan','no']];
+const predOf=s=>s==null?null:PRED.find(x=>s>=x[0]);
+const predTag=s=>{const p=predOf(s);return p?`<span class="tag ${p[2]}">${p[1]}</span>`:'<span class="tag">—</span>'};
+const INS={Istimewa:300000,'Sangat Baik':200000,Baik:100000};
+const TAHAP=['Penilaian Diri','Menunggu Penilai','Menunggu Verifikator','Menunggu Approver','Selesai'];
+const PERIODE='Semester Ganjil 2026/2027 (Jul–Des 2026)';
+
+// ----- State kinerja -----
+Object.assign(S,{
+ tg:[
+  {id:1,pid:1,misi:'M1',t:'Program murajaah intensif Juz 30 kelas VII',ind:'80% santri halaqah lulus tasmi\' Juz 30',due:'15 Des 2026',prog:70,st:'Disetujui'},
+  {id:2,pid:2,misi:'M1',t:'Remedial matematika santri belum tuntas',ind:'Ketuntasan naik dari 75% ke 85%',due:'10 Des 2026',prog:80,st:'Disetujui'},
+  {id:3,pid:3,misi:'M3',t:'Digitalisasi arsip surat 2025–2026',ind:'100% surat terarsip di LIMIKO',due:'30 Nov 2026',prog:65,st:'Disetujui'},
+  {id:4,pid:3,misi:'M3',t:'Validasi data santri untuk EMIS',ind:'Data valid tanpa koreksi dari Kemenag',due:'20 Des 2026',prog:30,st:'Diajukan'},
+  {id:5,pid:4,misi:'M1',t:'Menyusun bank soal Bahasa Arab kelas VII',ind:'150 soal tervalidasi',due:'5 Des 2026',prog:40,st:'Disetujui'},
+  {id:6,pid:5,misi:'M3',t:'Selisih kas kasir nol setiap tutup kasir',ind:'0 selisih per bulan',due:'31 Des 2026',prog:60,st:'Disetujui'},
+  {id:7,pid:6,misi:'M3',t:'Inventarisasi aset wakaf gedung asrama',ind:'Seluruh aset tercatat dan berfoto',due:'15 Des 2026',prog:55,st:'Disetujui'},
+  {id:8,pid:7,misi:'M2',t:'Program adab dan kebersihan kamar',ind:'Pelanggaran kebersihan turun 50%',due:'15 Des 2026',prog:90,st:'Disetujui'},
+  {id:9,pid:8,misi:'M2',t:'Penyuluhan PHBS untuk santri baru',ind:'4 sesi terlaksana',due:'30 Nov 2026',prog:100,st:'Disetujui'},
+  {id:10,pid:9,misi:'M4',t:'Penilaian kinerja SDI pertama berbasis LIMIKO',ind:'100% pegawai dinilai tepat waktu',due:'15 Des 2026',prog:45,st:'Disetujui'},
+  {id:11,pid:10,misi:'M4',t:'Seluruh data pegawai dan dokumen lengkap di LIMIKO',ind:'Kelengkapan dokumen 100%',due:'30 Nov 2026',prog:85,st:'Disetujui'}
+ ],
+ logs:[
+  {id:1,pid:3,t:'18 Nov 2026',k:'Mengarsipkan 120 surat masuk Oktober',tg:3,b:'arsip_okt.pdf',st:'Menunggu'},
+  {id:2,pid:5,t:'18 Nov 2026',k:'Tutup kasir shift pagi, selisih Rp0',tg:6,b:'tutup_kasir_18nov.pdf',st:'Menunggu'},
+  {id:3,pid:10,t:'17 Nov 2026',k:'Melengkapi dokumen 6 pegawai',tg:11,b:'—',st:'Terverifikasi'},
+  {id:4,pid:8,t:'16 Nov 2026',k:'Penyuluhan PHBS sesi ke-4',tg:9,b:'foto_kegiatan.jpg',st:'Terverifikasi'}
+ ],
+ pn:{
+  1:{st:1,self:{kual:4,tj:5,akhlak:5},ats:{},cat:'',rek:'',hist:['16 Nov · Penilaian diri dikirim']},
+  2:{st:2,self:{kual:4,tj:4,akhlak:5},ats:{kual:5,tj:4,akhlak:5},cat:'Konsisten, jurnal dan nilai selalu lengkap.',rek:'Penghargaan',hist:['15 Nov · Penilaian diri dikirim','17 Nov · Dinilai atasan · Ust. Hasan']},
+  3:{st:0,self:{},ats:{},cat:'',rek:'',hist:[]},
+  4:{st:0,self:{},ats:{},cat:'',rek:'',hist:[]},
+  5:{st:3,self:{kual:4,tj:4,akhlak:4,layan:5},ats:{kual:3,tj:3,akhlak:4,layan:4},cat:'Sering terlambat; selisih kas sudah membaik.',rek:'Pembinaan',hist:['12 Nov · Penilaian diri dikirim','14 Nov · Dinilai atasan · Ust. Hasan','17 Nov · Diverifikasi · Ibu Rina Marlina']},
+  6:{st:0,self:{},ats:{},cat:'',rek:'',hist:[]},
+  7:{st:4,self:{kual:4,tj:5,akhlak:5,layan:4},ats:{kual:4,tj:5,akhlak:5,layan:4},cat:'Asrama tertib, laporan selalu masuk.',rek:'Pertahankan',hist:['10 Nov · Penilaian diri dikirim','11 Nov · Dinilai atasan · Ust. Hasan','12 Nov · Diverifikasi · Ibu Rina Marlina','13 Nov · Disetujui · Tukiran, S.M., M.M']},
+  8:{st:1,self:{kual:4,tj:4,akhlak:4,layan:4},ats:{},cat:'',rek:'',hist:['18 Nov · Penilaian diri dikirim']},
+  9:{st:1,self:{pimp:4,akhlak:5,tj:4},ats:{},cat:'',rek:'',hist:['18 Nov · Penilaian diri dikirim']},
+  10:{st:1,self:{kual:5,tj:4,akhlak:4,layan:4},ats:{},cat:'',rek:'',hist:['17 Nov · Penilaian diri dikirim']}
+ },
+ bina:[
+  {id:1,pid:4,j:'Pelatihan',k:'Pelatihan penyusunan perangkat ajar dan asesmen',pj:'Ust. Hasan',due:'Jan 2027',st:'Rencana',src:'Monitoring (peringatan dini)'}
+ ],
+ latih:[['Ust. Ahmad Fauzi','Sertifikasi metode Ummi','Lembaga Ummi Foundation','Agu 2026','Lulus'],['Ustzh. Siti Aminah','Workshop asesmen Kurikulum Merdeka','Kemenag Kab.','Sep 2026','Lulus'],['Ibu Rina Marlina','Pelatihan administrasi kepegawaian','Internal LIMIKO','Okt 2026','Lulus']],
+ np:1,mp:1,kj:'GTF',jb:'GTF'
+});
+const pn=id=>S.pn[id]||(S.pn[id]={st:0,self:{},ats:{},cat:'',rek:'',hist:[]});
+
+// ----- Perhitungan -----
+function realisasi(p,k){
+ if(k=='hadir'){const r=REKAP[p.id];if(!r)return null;const b=r[0]+r[5];return b?Math.round((r[0]-r[1])/b*1000)/10:null}
+ if(k=='prog'){const a=S.tg.filter(t=>t.pid==p.id&&t.st=='Disetujui');return a.length?Math.round(a.reduce((s,t)=>s+t.prog,0)/a.length):null}
+ if(k=='lapker'){const b=LKB[p.id]||[0,0];const L=S.logs.filter(l=>l.pid==p.id&&l.st!='Menunggu');const tot=b[0]+L.length,ver=b[1]+L.filter(l=>l.st=='Terverifikasi').length;return tot?Math.round(ver/tot*1000)/10:null}
+ if(k=='unit'){const B=P.filter(x=>x.id!=p.id&&x.st!='Nonaktif'&&jabOf(x).lv>jabOf(p).lv);const a=B.map(x=>skorSem(x)).filter(x=>x!=null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10:null}
+ return (AUTO[p.id]||{})[k]??null;
+}
+function skorInd(k,v){if(v==null||v==='')return null;const d=IND[k];if(d.sat=='skala')return +v*20;return Math.round(Math.min(100,v/d.tgt*100)*10)/10}
+function rows(p,mode){ // mode: 'auto' | 'self' | 'ats' | 'best'
+ const ps=pn(p.id);
+ return (KPI[p.jab]||STAF).map(([k,b])=>{const d=IND[k];let v;
+  if(d.auto)v=realisasi(p,k);else v=mode=='self'?ps.self[k]:mode=='ats'?ps.ats[k]:mode=='best'?(ps.ats[k]??ps.self[k]):undefined;
+  return {k,b,d,v:v??null,s:skorInd(k,v??null)}});
+}
+function total(R){const a=R.filter(r=>r.s!=null);const w=a.reduce((s,r)=>s+r.b,0);return w?Math.round(a.reduce((s,r)=>s+r.b*r.s,0)/w*10)/10:null}
+function skorSem(p){return total(rows(p,'auto').filter(r=>r.d.auto))}
+function skorAkhir(p){const ps=pn(p.id);if(ps.st<2)return null;return total(rows(p,'ats'))}
+const lengkap=(p,mode)=>rows(p,mode).filter(r=>!r.d.auto).every(r=>r.v!=null);
+
+// ----- Lapis penilaian -----
+function actor(p){const s=pn(p.id).st;if(s==0)return 'self';if(s==1)return p.jab=='KC'?'sa':'kep';if(s==2)return p.jab=='AMS'?'sa':'hrd';if(s==3)return (p.jab=='KC'||p.jab=='AMS')?'bph':'sa';return null}
+function myTurn(p){const a=actor(p);if(!a)return false;if(a=='self')return ROLES[cur].pid==p.id;return a==cur&&ROLES[cur].pid!=p.id}
+const actName=p=>{const a=actor(p);return a=='self'?p.n+' (penilaian diri)':a?ROLES[a].u+' · '+ROLES[a].n:'—'};
+const bawahan=()=>cur=='kep'?P.filter(p=>p.jab!='KC'):P;
+
+function finalize(p,silent){
+ const s=skorAkhir(p),pr=predOf(s)[1],ps=pn(p.id);const add=(j,k,pj,due)=>S.bina.push({id:Date.now()+Math.random(),pid:p.id,j,k,pj,due,st:'Rencana',src:'Penilaian '+pr+' ('+s+')'});
+ if(INS[pr])add('Insentif Kinerja','Insentif '+rp(INS[pr])+' masuk komponen gaji Januari 2027','Admin MSDM','Jan 2027');
+ if(pr=='Istimewa'||ps.rek=='Penghargaan')add('Penghargaan','Piagam SDI teladan semester dan diumumkan di apel','Mudir','Des 2026');
+ if(pr=='Cukup'||ps.rek=='Pembinaan')add('Pembinaan','Pembinaan oleh atasan, target perbaikan 3 bulan, evaluasi bulanan','Kepala Cabang','Jan–Mar 2027');
+ if(pr=='Perlu Pembinaan')add('Pembinaan Intensif','Pembinaan intensif dan pertimbangan Surat Peringatan sesuai peraturan lembaga','Mudir','Jan 2027');
+ if(ps.rek=='Pelatihan')add('Pelatihan','Pelatihan sesuai kebutuhan dari catatan atasan','Admin MSDM','Feb 2027');
+ if(ps.rek=='Promosi / Karier')add('Rekomendasi Karier','Dipertimbangkan untuk jabatan koordinator','Mudir','Tahun ajaran baru');
+ if(!silent)log('Penilaian kinerja '+p.n+' disetujui: '+s+' ('+pr+')');
+}
+finalize(P.find(p=>p.id==7),true);
+
+function nilaiAksi(id,ok){
+ const p=pg(id),ps=pn(id),who=ROLES[cur].u;
+ if(!myTurn(p))return toast('Bukan giliran Anda pada tahap ini');
+ if(ps.st==0){[...document.querySelectorAll('.sf')].forEach(e=>{if(e.value)ps.self[e.dataset.k]=+e.value});if(!lengkap(p,'self'))return toast('Lengkapi semua penilaian diri');ps.st=1;ps.hist.push('19 Nov · Penilaian diri dikirim');log('Mengirim penilaian diri');return toast('Penilaian diri terkirim ke atasan')}
+ if(ps.st==1){[...document.querySelectorAll('.af')].forEach(e=>{if(e.value)ps.ats[e.dataset.k]=+e.value});if(!lengkap(p,'ats'))return toast('Lengkapi semua nilai atasan');ps.cat=v('n_cat');ps.rek=v('n_rek');if(!ps.cat.trim())return toast('Isi catatan atasan sebagai dasar tindak lanjut');ps.st=2;ps.hist.push('19 Nov · Dinilai atasan · '+who);log('Menilai kinerja '+p.n);return toast('Penilaian '+p.n+' dikirim ke Verifikator')}
+ if(!ok){const c=v('n_back');if(!c.trim())return toast('Tulis alasan pengembalian');ps.st=1;ps.hist.push('19 Nov · Dikembalikan ke penilai oleh '+who+': '+c);log('Mengembalikan penilaian '+p.n);return toast('Dikembalikan ke penilai')}
+ if(ps.st==2){ps.st=3;ps.hist.push('19 Nov · Diverifikasi · '+who);log('Memverifikasi penilaian '+p.n);return toast('Terverifikasi, diteruskan ke Approver')}
+ if(ps.st==3){ps.st=4;ps.hist.push('19 Nov · Disetujui · '+who);finalize(p);return toast('Penilaian disetujui, tindak lanjut dibuat otomatis')}
+}
+
+// ----- Helper tampilan -----
+const bar=(x,c)=>`<div style="display:flex;gap:8px;align-items:center;min-width:140px"><div class="bar"><i style="width:${Math.max(0,Math.min(100,x||0))}%;${c?'background:'+c:''}"></i></div><b style="width:40px;text-align:right">${x==null?'—':x}</b></div>`;
+const tahapTag=s=>st(TAHAP[s]).replace('Selesai','Selesai');
+const fmtV=(r)=>r.v==null?'—':r.d.sat=='%'?r.v+'%':r.d.sat=='skala'?r.v+' / 5':r.v;
+const fmtT=d=>d.sat=='%'?d.tgt+'%':d.sat=='skala'?'≥ '+d.tgt:'≥ '+d.tgt;
+const skala=(cls,k,val,dis)=>`<select class="${cls}" data-k="${k}" ${dis?'disabled':''} style="width:100%;min-width:130px">${['','1 · Sangat kurang','2 · Kurang','3 · Cukup','4 · Baik','5 · Sangat baik'].map((x,i)=>`<option value="${i||''}" ${i?(+val==i?'selected':''):(val?'disabled':'selected disabled')}>${x||'Pilih nilai'}</option>`).join('')}</select>`;
+const pegSel=(id,list,val,on)=>`<select id="${id}" onchange="${on}">${list.map(x=>`<option value="${x.id}" ${x.id==val?'selected':''}>${x.n}</option>`).join('')}</select>`;
+const misiN=m=>(ORG.misi.find(x=>x[0]==m)||['',''])[1];
+
+// ----- Halaman Kinerja SDI -----
+PAGES.org=function(){
+ const ed=cur=='hrd'||cur=='sa';
+ return hero('Organisasi dan Jabatan','Dasar sistem kinerja: setiap pekerjaan terhubung ke visi-misi melalui struktur organisasi, peta jabatan, dan uraian tugas.')+`<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-weight:700;font-size:12px">${['Visi-Misi','Struktur Organisasi','Peta Jabatan','Uraian Tugas','Target & KPI','Pelaksanaan','Monitoring','Penilaian','Tindak Lanjut'].map((x,i)=>`<span class="tag" style="${i<4?'background:var(--blue);color:#fff':i<6?'':'background:var(--gpale);color:var(--green)'}">${x}</span>${i<8?'<span style="color:var(--mut)">→</span>':''}`).join('')}</div></div>`+TABS('org',{
+ 'Visi, Misi dan Nilai':()=>cols(card('Visi',`<p style="font-size:15px;font-weight:700;margin:0">${ORG.visi}</p>`,'home','Diatur Mudir; dipakai sebagai rujukan target kerja'),card('Misi',ORG.misi.map(m=>`<div class="row"><div><b>${m[0]}</b> ${m[1]}</div><span class="tag">${S.tg.filter(t=>t.misi==m[0]).length} target</span></div>`).join(''),'check','Setiap target kerja wajib terkait satu misi'),card('Nilai Budaya Kerja',ORG.nilai.map(n=>`<div class="row"><div><b>${n[0]}</b><small>${n[1]}</small></div></div>`).join('')+`<div style="margin-top:10px">${note('Nilai ini menjadi indikator "Akhlak dan budaya kerja" pada penilaian kinerja.')}</div>`,'heart'),card('Prinsip Kinerja',`<p style="margin:0;line-height:1.7">${ORG.prinsip}</p>`,'shield'))+(ed?`<div>${bt('Ubah Visi, Misi, dan Nilai',"toast('Form ubah visi, misi, dan nilai dibuka (hanya Mudir dan Admin MSDM)')",'o')}</div>`:''),
+ 'Struktur Organisasi':()=>{const node=(t,s,c)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:${c||'var(--card)'};min-width:170px"><b style="display:block">${t}</b><small style="color:var(--mut)">${s}</small></div>`;const units=[...new Set(P.filter(p=>p.jab!='KC').map(p=>p.unit))];
+  return card('Bagan Organisasi '+CAB,`<div style="display:grid;gap:14px;justify-items:center">${node('BPH Yayasan',ROLES.bph.u+' · pengawas','var(--pale)')}<span style="color:var(--mut)">│</span>${node('Mudir',ROLES.sa.u,'var(--pale)')}<span style="color:var(--mut)">│</span>${node('Kepala Cabang',pg(9).n,'var(--pale)')}<span style="color:var(--mut)">│</span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${units.map(u=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px;min-width:170px"><b>${u}</b>${P.filter(p=>p.unit==u&&p.jab!='KC').map(p=>`<small style="display:block;color:var(--mut);margin-top:4px">${p.n} · ${jabOf(p).n}</small>`).join('')}</div>`).join('')}</div></div>`,'grid','Hubungan atasan–bawahan dipakai untuk persetujuan cuti, target, dan penilaian kinerja')},
+ 'Peta Jabatan':()=>card('Peta Jabatan',tbl(['Kode','Jabatan','Unit','Jenjang','Kelompok KPI','Atasan','Pemangku',''],JAB.map(j=>[j.k,`<b>${j.n}</b>`,j.unit,'Level '+j.lv,j.kel,(JAB.find(x=>x.k==j.at)||{n:j.at}).n,j.k=='MDR'?1:P.filter(p=>p.jab==j.k).length,`<button class="btn s o" onclick="S.jb='${j.k}';tab.org='Uraian Tugas';render()">Uraian Tugas</button>`])),'users','',ed?`<button class="btn s o" onclick="tab.addj=!tab.addj;render()">+ Jabatan</button>`:'')+(ed&&tab.addj?card('Tambah Jabatan',`<div class="fg">${fld('Kode',inp('j_k','text','','mis. KTF'))}${fld('Nama jabatan',inp('j_n','text','','Koordinator Tahfizh'))}${fld('Unit',inp('j_u','text','','Tahfizh'))}${fld('Jenjang',sel('j_l',['2','3','4']))}${fld('Kelompok KPI',sel('j_g',['Guru','Musyrif','Staf','Pimpinan']))}${fld('Atasan',sel('j_a',JAB.map(j=>j.k+' · '+j.n)))}</div><div style="margin-top:12px">${bt('Simpan Jabatan','addJab()','g')}</div>`,'plus'):''),
+ 'Uraian Tugas':()=>{const j=JAB.find(x=>x.k==S.jb)||JAB[0];const T=TUGAS[j.k]||{t:[],w:[]};
+  return cols(card('Pilih Jabatan',`<div class="fg">${fld('Jabatan',`<select onchange="S.jb=this.value;tab.edt=0;render()">${JAB.map(x=>`<option value="${x.k}" ${x.k==j.k?'selected':''}>${x.n}</option>`).join('')}</select>`)}</div><div style="margin-top:12px">${tbl(['Data','Isi'],[['Unit',j.unit],['Jenjang','Level '+j.lv],['Atasan',(JAB.find(x=>x.k==j.at)||{n:j.at}).n],['Pemangku',P.filter(p=>p.jab==j.k).map(p=>p.n).join(', ')||(j.k=='MDR'?ROLES.sa.u:'—')]])}</div>`,'user'),
+   card('Uraian Tugas: '+j.n,(tab.edt&&ed?`<div class="fg">${fld('Tugas pokok (satu per baris)',`<textarea id="u_t" style="min-height:120px">${T.t.join('\n')}</textarea>`,1)}${fld('Wewenang (satu per baris)',`<textarea id="u_w">${T.w.join('\n')}</textarea>`,1)}</div><div style="margin-top:12px;display:flex;gap:8px">${bt('Simpan','saveTugas()','g')}${bt('Batal','tab.edt=0;render()','o')}</div>`:`<div class="lab">Tugas pokok</div><ol style="margin:0 0 12px;padding-left:18px;line-height:1.8">${T.t.map(x=>`<li>${x}</li>`).join('')}</ol><div class="lab">Wewenang</div><ul style="margin:0;padding-left:18px;line-height:1.8">${T.w.map(x=>`<li>${x}</li>`).join('')}</ul>`),'doc','Tampil juga di Kinerja Saya milik pemangku jabatan',ed&&!tab.edt?`<button class="btn s o" onclick="tab.edt=1;render()">Ubah</button>`:''),
+   card('Indikator Kinerja Jabatan',tbl(['Indikator','Bobot','Target'],(KPI[j.k]||STAF).map(([k,b])=>[IND[k].n,b+'%',fmtT(IND[k])])),'chart','',`<button class="btn s o" onclick="S.kj='${j.k}';go('kpi')">Atur KPI</button>`))}
+ })};
+
+PAGES.kpi=function(){
+ const ed=cur=='hrd'||cur=='sa';
+ return hero('Indikator Kinerja (KPI)','Setiap jabatan memiliki indikator, bobot, dan target. Indikator otomatis dihitung dari data LIMIKO; indikator kualitatif dinilai atasan dengan skala 1–5.')+TABS('kpi',{
+ 'KPI per Jabatan':()=>{const j=JAB.find(x=>x.k==S.kj)||JAB[1];const L=KPI[j.k]||(KPI[j.k]=STAF.map(x=>[...x]));const sum=L.reduce((s,x)=>s+x[1],0);
+  return card('KPI Jabatan',`<div class="fg" style="margin-bottom:12px">${fld('Jabatan',`<select onchange="S.kj=this.value;render()">${JAB.map(x=>`<option value="${x.k}" ${x.k==j.k?'selected':''}>${x.n} · ${x.kel}</option>`).join('')}</select>`)}</div>`+tbl(['Indikator','Perspektif','Sumber','Jenis','Target','Bobot (%)',''],L.map(([k,b],i)=>[`<b>${IND[k].n}</b>`,IND[k].ps,IND[k].src,IND[k].auto?st('Otomatis'):'<span class="tag">Atasan</span>',fmtT(IND[k]),ed?`<input class="kb" data-i="${i}" type="number" min="0" max="100" value="${b}" style="width:80px">`:b+'%',ed&&L.length>1?`<button class="btn s r" onclick="delKpi('${j.k}',${i})">Hapus</button>`:'']).concat([['<b>Total bobot</b>','','','','',`<b style="color:${sum==100?'var(--green)':'var(--red)'}">${sum}%</b>`,'']]))+(ed?`<div class="fg" style="margin-top:12px">${fld('Tambah indikator',`<select id="k_add">${Object.keys(IND).filter(k=>!L.find(x=>x[0]==k)).map(k=>`<option value="${k}">${IND[k].n}</option>`).join('')}</select>`)}</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${Object.keys(IND).some(k=>!L.find(x=>x[0]==k))?bt('+ Tambah ke KPI',"addKpi('"+j.k+"')",'o'):''}${bt('Simpan Bobot',"saveKpi('"+j.k+"')",'g')}</div><div style="margin-top:10px">${note('Total bobot wajib 100%. Perubahan berlaku untuk penilaian yang masih di tahap Penilaian Diri; penilaian yang sudah berjalan memakai bobot saat dikirim.')}</div>`:''),'chart',j.n+' · atasan '+((JAB.find(x=>x.k==j.at)||{n:j.at}).n))},
+ 'Pustaka Indikator':()=>card('Pustaka Indikator',tbl(['Indikator','Perspektif','Satuan','Target bawaan','Sumber data','Rumus'],Object.values(IND).map(d=>[`<b>${d.n}</b>`,d.ps,d.sat,fmtT(d),d.src,`<small>${d.f}</small>`])),'book','Lembaga dapat menambah indikator sendiri; indikator otomatis hanya dari data yang ada di LIMIKO'),
+ 'Skala dan Predikat':()=>cols(card('Rumus Skor',`<ol style="margin:0;padding-left:18px;line-height:1.9"><li>Indikator persentase: skor = realisasi ÷ target × 100, maksimal 100.</li><li>Indikator skala atasan: skor = nilai 1–5 × 20.</li><li>Skor akhir = Σ (bobot × skor) ÷ 100.</li><li>Skor sementara (monitoring) hanya dari indikator otomatis, dinormalkan ke bobotnya.</li></ol>`,'chart'),card('Predikat',tbl(['Rentang skor','Predikat','Tindak lanjut otomatis'],[['≥ 90',predTag(95),'Penghargaan + insentif '+rp(INS.Istimewa)],['80–89,9',predTag(85),'Insentif '+rp(INS['Sangat Baik'])],['70–79,9',predTag(75),'Insentif '+rp(INS.Baik)],['60–69,9',predTag(65),'Pembinaan oleh atasan'],['< 60',predTag(50),'Pembinaan intensif, pertimbangan SP']]),'trophy','Rentang dan nominal dapat diatur lembaga'))
+ })};
+
+PAGES.target=function(){
+ const ed=['kep','sa','hrd'].includes(cur);const L=S.tg.filter(t=>cur!='kep'||pg(t.pid).jab!='KC');
+ return hero('Rencana dan Target Kerja · '+PERIODE,'Target individu diusulkan pegawai atau atasan, wajib terkait satu misi, lalu disetujui atasan. Progres yang disetujui menjadi indikator "Program kerja individu tercapai".')+TABS('tg',{
+ 'Target Individu':()=>card('Daftar Target Kerja',tbl(['Pegawai','Misi','Target','Indikator keberhasilan','Tenggat','Progres','Status',''],L.map(t=>{const p=pg(t.pid);const canAp=(cur=='kep'&&p.jab!='KC'&&ROLES[cur].pid!=p.id)||(cur=='sa'&&p.jab=='KC');return [`<b>${p.n}</b>`,`<span class="tag" title="${misiN(t.misi)}">${t.misi}</span>`,t.t,`<small>${t.ind}</small>`,t.due,bar(t.prog),st(t.st),t.st=='Diajukan'&&canAp?`<button class="btn s g" onclick="tgDec(${t.id},'Disetujui')">Setujui</button> <button class="btn s r" onclick="tgDec(${t.id},'Ditolak')">Tolak</button>`:'']})),'check',L.length+' target · '+L.filter(t=>t.st=='Diajukan').length+' menunggu persetujuan'),
+ 'Tambah Target':ed?()=>card('Tetapkan Target untuk Pegawai',`<div class="fg">${fld('Pegawai',pegSel('t_pid',bawahan(),0,''))}${fld('Terkait misi',sel('t_m',ORG.misi.map(m=>m[0]+' · '+m[1])))}${fld('Target kerja',inp('t_t','text','','Apa yang harus dicapai'),1)}${fld('Indikator keberhasilan',inp('t_i','text','','Ukuran yang dapat dicek'),1)}${fld('Tenggat',inp('t_d','text','','15 Des 2026'))}</div><div style="margin-top:12px">${bt('Simpan Target','addTarget(1)','g')}</div><div style="margin-top:10px">${note('Target yang ditetapkan atasan langsung berstatus Disetujui. Target usulan pegawai masuk lewat Kinerja Saya.')}</div>`,'plus'):null,
+ 'Keterkaitan Visi-Misi':()=>card('Target per Misi',ORG.misi.map(m=>{const a=S.tg.filter(t=>t.misi==m[0]&&t.st=='Disetujui');const avg=a.length?Math.round(a.reduce((s,t)=>s+t.prog,0)/a.length):0;return `<div class="row"><div style="flex:1"><b>${m[0]} · ${m[1]}</b><small>${a.length} target disetujui</small></div>${bar(avg)}</div>`}).join(''),'home','Rata-rata progres target yang mendukung tiap misi')
+ })};
+
+PAGES.monitor=function(){
+ const L=bawahan();const sk=L.map(p=>[p,skorSem(p)]);const valid=sk.filter(x=>x[1]!=null);const avg=valid.length?Math.round(valid.reduce((s,x)=>s+x[1],0)/valid.length*10)/10:0;
+ const warn=[];L.forEach(p=>rows(p,'auto').filter(r=>r.d.auto&&r.k!='prog'&&r.k!='unit'&&r.s!=null&&r.s<80).forEach(r=>warn.push([p,r])));
+ const pend=S.logs.filter(l=>l.st=='Menunggu'&&(cur=='sa'?pg(l.pid).jab=='KC':cur=='kep'?pg(l.pid).jab!='KC':true));
+ return TABS('mon',{
+ 'Ringkasan':()=>kp([['Skor Sementara Rata-rata',avg,'dari indikator otomatis','chart'],['Sesuai Target (≥ 80)',valid.filter(x=>x[1]>=80).length,'dari '+L.length+' pegawai','check'],['Peringatan Dini',warn.length,'indikator di bawah 80','alert','',warn.length?'r':''],['Laporan Kerja Menunggu',pend.length,'perlu verifikasi atasan','doc','',pend.length?'r':'']])+cols(
+   card('Skor Sementara per Pegawai',sk.sort((a,b)=>(b[1]??-1)-(a[1]??-1)).map(([p,s])=>`<div class="row"><div style="width:170px"><b>${p.n}</b><small>${jabOf(p).n}</small></div>${bar(s,s!=null&&s<70?'var(--red)':s!=null&&s<80?'var(--gold)':'')}</div>`).join(''),'users','Klik Per Pegawai untuk rincian'),
+   card('Rata-rata per Unit',[...new Set(L.map(p=>p.unit))].map(u=>{const a=sk.filter(x=>x[0].unit==u&&x[1]!=null);const m=a.length?Math.round(a.reduce((s,x)=>s+x[1],0)/a.length*10)/10:null;return `<div class="row"><small style="width:110px;color:var(--ink)">${u}</small>${bar(m)}</div>`}).join(''),'chart'),
+   card('Peringatan Dini',warn.map(([p,r])=>`<div class="row"><div><b>${p.n}</b><small>${r.d.n}: ${fmtV(r)} dari target ${fmtT(r.d)}</small></div><span class="tag ${r.s<60?'no':'wa'}">${r.s}</span></div>`).join('')||'<p>Semua indikator sesuai target.</p>','alert','Indikator otomatis di bawah 80 (progres target dipantau di tab Per Pegawai sampai tenggat)','','r'))+note('Skor sementara dapat berubah setiap hari mengikuti data absensi, jurnal, nilai, tahfizh, dan laporan kerja. Data yang salah diperbaiki lewat koreksi di modul sumbernya, bukan diubah di sini.'),
+ 'Per Pegawai':()=>{const p=pg(S.mp)&&L.includes(pg(S.mp))?pg(S.mp):L[0];const R=rows(p,'best');
+  return cols(card('Pilih Pegawai',`<div class="fg">${fld('Pegawai',pegSel('m_p',L,p.id,'S.mp=+this.value;render()'))}</div><div style="margin-top:12px">${tbl(['Data','Isi'],[['Jabatan',jabOf(p).n],['Unit',p.unit],['Skor sementara',skorSem(p)??'—'],['Tahap penilaian',st(TAHAP[pn(p.id).st])]])}</div>`,'user'),
+   card('Capaian Indikator · '+p.n,tbl(['Indikator','Sumber','Target','Realisasi','Skor','Bobot'],R.map(r=>[r.d.n,`<small>${r.d.src}</small>`,fmtT(r.d),fmtV(r),bar(r.s,r.s!=null&&r.s<70?'var(--red)':''),r.b+'%'])),'chart','Indikator atasan memakai penilaian terakhir (diri atau atasan)'),
+   card('Target Kerja',S.tg.filter(t=>t.pid==p.id).map(t=>`<div class="row"><div style="flex:1"><b>${t.t}</b><small>${t.misi} · tenggat ${t.due} · ${t.st}</small></div>${bar(t.prog)}</div>`).join('')||'<p>Belum ada target.</p>','check'))},
+ 'Laporan Kerja':()=>card('Laporan Kerja Pegawai',tbl(['Tanggal','Pegawai','Kegiatan','Terkait target','Bukti','Status',''],S.logs.filter(l=>cur=='kep'?pg(l.pid).jab!='KC':true).map(l=>{const p=pg(l.pid);const t=S.tg.find(x=>x.id==l.tg);const canV=l.st=='Menunggu'&&ROLES[cur].pid!=p.id&&((cur=='kep'&&p.jab!='KC')||(cur=='sa'&&p.jab=='KC'));return [l.t,`<b>${p.n}</b>`,l.k,t?`<small>${t.t}</small>`:'—',l.b,st(l.st),canV?`<button class="btn s g" onclick="logDec(${l.id},'Terverifikasi')">Verifikasi</button> <button class="btn s r" onclick="logDec(${l.id},'Ditolak')">Tolak</button>`:'']})),'doc','Laporan diverifikasi atasan langsung; hasilnya masuk indikator "Laporan kerja terverifikasi"')
+ })};
+
+PAGES.nilai=function(){
+ const L=cur=='kep'?P.filter(p=>p.jab!='KC'):P;const done=P.filter(p=>pn(p.id).st==4).length;const mine=L.filter(p=>myTurn(p));
+ return hero('Penilaian Kinerja · '+PERIODE,'Empat lapis: penilaian diri → Penilai (atasan) → Verifikator (Admin MSDM) → Approver (Mudir; untuk Kepala dan Admin MSDM: BPH). Tidak ada yang dapat menilai atau menyetujui dirinya sendiri.',`<span class="tag" style="font-size:12px">Jadwal: 16 Nov – 15 Des 2026</span>`)+TABS('nl',{
+ 'Daftar Penilaian':()=>kp([['Pegawai Dinilai',P.length,'','users'],['Selesai',done,Math.round(done/P.length*100)+'%','check'],['Menunggu Tindakan Anda',mine.length,mine.length?'Buka dan proses':'','alert','',mine.length?'r':''],['Belum Penilaian Diri',P.filter(p=>pn(p.id).st==0).length,'','user']])+card('Daftar Penilaian',tbl(['Pegawai','Jabatan','Tahap','Giliran','Skor sementara','Skor akhir','Predikat',''],L.map(p=>{const ps=pn(p.id),sa=skorAkhir(p);return [`<b>${p.n}</b>`,jabOf(p).n,st(TAHAP[ps.st]),ps.st<4?`<small>${actName(p)}</small>`:'—',skorSem(p)??'—',sa??'—',sa!=null?predTag(sa):'—',`<button class="btn s ${myTurn(p)?'':'o'}" onclick="S.np=${p.id};tab.nl='Form Penilaian';render()">${myTurn(p)?'Proses':'Lihat'}</button>`]})),'trophy'),
+ 'Form Penilaian':()=>{const p=L.find(x=>x.id==S.np)||L[0];const ps=pn(p.id);const turn=myTurn(p);const R=rows(p,'best');const auto=R.filter(r=>r.d.auto),man=R.filter(r=>!r.d.auto);const isPen=turn&&ps.st==1;const isSelf=turn&&ps.st==0;
+  const totPrev=total(rows(p,ps.st>=2?'ats':'best'));
+  return cols(card('Pegawai',`<div class="fg">${fld('Pilih pegawai',pegSel('n_p',L,p.id,'S.np=+this.value;render()'))}</div><div style="margin-top:12px">${tbl(['Data','Isi'],[['Jabatan',jabOf(p).n+' · '+p.unit],['Periode',PERIODE],['Tahap',st(TAHAP[ps.st])],['Giliran',ps.st<4?actName(p):'Selesai'],['Skor '+(ps.st>=2?'akhir':'perkiraan'),`<b>${totPrev??'—'}</b> ${totPrev!=null?predTag(totPrev):''}`]])}</div>`,'user'),
+   card('Jejak Penilaian',(ps.hist.length?ps.hist.map((h,i)=>`<div class="row"><small style="color:var(--ink)">${i+1}. ${h}</small></div>`).join(''):'<p>Belum ada.</p>')+`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${TAHAP.map((t,i)=>`<span class="tag ${ps.st>i?'ok':ps.st==i?'wa':''}">${i+1}. ${t.replace('Menunggu ','')}</span>`).join('')}</div>`,'clock'))+
+   card('A. Indikator Otomatis (data LIMIKO)',tbl(['Indikator','Sumber','Target','Realisasi','Skor','Bobot','Nilai tertimbang'],auto.map(r=>[r.d.n,`<small>${r.d.src}</small>`,fmtT(r.d),fmtV(r),r.s??'—',r.b+'%',r.s!=null?Math.round(r.b*r.s)/100:'—'])),'chart','Tidak dapat diubah di form; koreksi lewat modul sumber')+
+   card('B. Indikator Penilaian Atasan',tbl(['Indikator','Bobot','Penilaian diri','Penilaian atasan'],man.map(r=>[r.d.n,r.b+'%',isSelf?skala('sf',r.k,ps.self[r.k]):(ps.self[r.k]?ps.self[r.k]+' / 5':'—'),isPen?skala('af',r.k,ps.ats[r.k]??ps.self[r.k]):(ps.ats[r.k]?ps.ats[r.k]+' / 5':(ps.st<=1?'<small style="color:var(--mut)">Diisi atasan</small>':'—'))])),'edit','Skala: 1 sangat kurang · 2 kurang · 3 cukup · 4 baik · 5 sangat baik')+
+   card('C. Catatan dan Rekomendasi Atasan',isPen?`<div class="fg">${fld('Catatan atasan (wajib)',`<textarea id="n_cat">${ps.cat}</textarea>`,1)}${fld('Rekomendasi tindak lanjut',sel('n_rek',['Pertahankan','Penghargaan','Pelatihan','Pembinaan','Promosi / Karier'],ps.rek))}</div>`:tbl(['Data','Isi'],[['Catatan atasan',ps.cat||'—'],['Rekomendasi',ps.rek||'—']]),'doc')+
+   (turn?`<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${ps.st>=2?`<input id="n_back" placeholder="Alasan bila dikembalikan" style="flex:1;min-width:220px">`+bt('Kembalikan ke Penilai','nilaiAksi('+p.id+',0)','r'):''}${bt(['Kirim Penilaian Diri','Kirim ke Verifikator','Verifikasi dan Teruskan','Setujui Hasil Akhir'][ps.st],'nilaiAksi('+p.id+',1)','g')}</div>`:ps.st<4?note('Tahap ini menunggu '+actName(p)+'.'):good('Penilaian selesai. Tindak lanjut dibuat otomatis di Pembinaan dan Pengembangan.'))},
+ 'Kalibrasi dan Distribusi':()=>{const F=P.map(p=>[p,skorAkhir(p)??total(rows(p,'best'))]);return cols(card('Distribusi Predikat (akhir atau perkiraan)',PRED.map(x=>{const n=F.filter(f=>f[1]!=null&&predOf(f[1])[1]==x[1]).length;return `<div class="row"><small style="width:120px;color:var(--ink)">${x[1]}</small><div class="bar"><i style="width:${n/P.length*100}%"></i></div><b>${n}</b></div>`}).join(''),'chart','Dipakai Mudir dan BPH untuk memastikan penilaian antar-penilai wajar'),card('Penilaian Diri vs Atasan',tbl(['Pegawai','Diri','Atasan','Selisih'],P.filter(p=>Object.keys(pn(p.id).ats).length).map(p=>{const a=total(rows(p,'self')),b=total(rows(p,'ats'));return [p.n,a,b,`<b style="color:${Math.abs(a-b)>=10?'var(--red)':'var(--ink)'}">${Math.round((b-a)*10)/10}</b>`]})),'users','Selisih ≥ 10 poin perlu dibahas atasan dan pegawai'))},
+ 'Jadwal dan Aturan':()=>card('Jadwal Penilaian '+PERIODE,tbl(['Tahap','Pelaku','Jadwal'],[['1. Penilaian diri','Pegawai','16–25 Nov 2026'],['2. Penilaian atasan','Kepala Cabang (untuk Kepala: Mudir)','26 Nov – 5 Des 2026'],['3. Verifikasi data','Admin MSDM (untuk Admin MSDM: Mudir)','6–10 Des 2026'],['4. Persetujuan akhir','Mudir (untuk Kepala dan Admin MSDM: BPH)','11–15 Des 2026'],['5. Tindak lanjut','Admin MSDM, atasan','Mulai Jan 2027; insentif di gaji Januari']]),'cal','Periode penilaian per semester; dapat diubah menjadi tahunan')
+ })};
+
+PAGES.bina=function(){
+ const ed=cur=='hrd'||cur=='sa';const L=cur=='kep'?S.bina.filter(b=>pg(b.pid).jab!='KC'):S.bina;
+ return hero('Pembinaan dan Pengembangan','Hasil penilaian selalu punya tindak lanjut: penghargaan, insentif, pelatihan, pembinaan, atau rekomendasi karier.')+TABS('bn',{
+ 'Rencana Tindak Lanjut':()=>card('Daftar Tindak Lanjut',tbl(['Pegawai','Jenis','Kegiatan','Penanggung jawab','Waktu','Dasar','Status',''],L.map(b=>[`<b>${pg(b.pid).n}</b>`,`<span class="tag">${b.j}</span>`,b.k,b.pj,b.due,`<small>${b.src}</small>`,st(b.st=='Selesai'?'Selesai':b.st),ed&&b.st!='Selesai'?`<button class="btn s ${b.st=='Rencana'?'':'g'}" onclick="binaStep(${b.id})">${b.st=='Rencana'?'Mulai':'Tandai Selesai'}</button>`:''])),'heart',L.length+' tindak lanjut'),
+ 'Tambah Tindak Lanjut':ed||cur=='kep'?()=>card('Tambah Tindak Lanjut',`<div class="fg">${fld('Pegawai',pegSel('b_p',bawahan(),0,''))}${fld('Jenis',sel('b_j',['Pelatihan','Pembinaan','Penghargaan','Rekomendasi Karier','Surat Peringatan']))}${fld('Kegiatan',inp('b_k','text','','Uraian singkat'),1)}${fld('Penanggung jawab',inp('b_pj','text','Ust. Hasan'))}${fld('Waktu',inp('b_d','text','Jan 2027'))}</div><div style="margin-top:12px">${bt('Simpan','addBina()','g')}</div><div style="margin-top:10px">${note('Surat Peringatan mengikuti peraturan lembaga dan disetujui Mudir sebelum diterbitkan.')}</div>`,'plus'):null,
+ 'Insentif Kinerja':()=>{const I=P.filter(p=>pn(p.id).st==4).map(p=>{const s=skorAkhir(p),pr=predOf(s)[1];return [p.n,s,predTag(s),rp(INS[pr]||0),'Gaji Januari 2027']});return card('Insentif Kinerja Semester',tbl(['Pegawai','Skor','Predikat','Insentif','Dibayar'],I.length?I:[['Belum ada penilaian selesai','','','','']]),'wallet','Masuk otomatis sebagai komponen "Insentif kinerja" di Penggajian setelah penilaian disetujui')+note('Nominal per predikat diatur di KPI · Skala dan Predikat. Insentif tetap melewati persetujuan tiga lapis penggajian.')},
+ 'Riwayat Pelatihan':()=>card('Riwayat Pelatihan dan Sertifikasi',tbl(['Pegawai','Pelatihan','Penyelenggara','Waktu','Hasil'],S.latih.map(x=>[x[0],x[1],x[2],x[3],st(x[4]=='Lulus'?'Selesai':x[4])])),'book')
+ })};
+
+PAGES.kinsaya=function(){
+ const p=me();const ps=pn(p.id);const j=jabOf(p);const T=TUGAS[j.k]||{t:[],w:[]};
+ return TABS('ks',{
+ 'Tugas dan Target Saya':()=>cols(card('Uraian Tugas · '+j.n,`<ol style="margin:0;padding-left:18px;line-height:1.8">${T.t.map(x=>`<li>${x}</li>`).join('')}</ol>`,'doc','Atasan: '+(JAB.find(x=>x.k==j.at)||{n:j.at}).n),
+   card('Indikator Saya',tbl(['Indikator','Target','Realisasi','Skor'],rows(p,'best').map(r=>[r.d.n+(r.d.auto?'':' <small style="color:var(--mut)">(atasan)</small>'),fmtT(r.d),fmtV(r),r.s??'—'])),'chart','Skor sementara '+(skorSem(p)??'—')),
+   card('Target Kerja Saya',S.tg.filter(t=>t.pid==p.id).map(t=>`<div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${t.t}</b><small>${t.misi} · ${t.ind} · tenggat ${t.due}</small></div>${st(t.st)}${t.st=='Disetujui'?`<input id="pg_${t.id}" type="number" min="0" max="100" value="${t.prog}" style="width:70px"><button class="btn s" onclick="updProg(${t.id})">Perbarui %</button>`:bar(t.prog)}</div>`).join('')||'<p>Belum ada target.</p>','check'),
+   card('Usulkan Target Baru',`<div class="fg">${fld('Terkait misi',sel('t_m',ORG.misi.map(m=>m[0]+' · '+m[1])))}${fld('Target kerja',inp('t_t'),1)}${fld('Indikator keberhasilan',inp('t_i'),1)}${fld('Tenggat',inp('t_d','text','','15 Des 2026'))}</div><div style="margin-top:12px">${bt('Ajukan ke Atasan','addTarget(0)','o')}</div>`,'plus')),
+ 'Laporan Kerja':()=>cols(card('Kirim Laporan Kerja',`<div class="fg">${fld('Kegiatan',inp('l_k','text','','Apa yang dikerjakan'),1)}${fld('Terkait target',`<select id="l_t"><option value="">— Tidak terkait —</option>${S.tg.filter(t=>t.pid==p.id&&t.st=='Disetujui').map(t=>`<option value="${t.id}">${t.t}</option>`).join('')}</select>`,1)}${fld('Bukti (foto/berkas)','<input type="file" id="l_b">',1)}</div><div style="margin-top:12px">${bt('Kirim Laporan','addLog()','g')}</div>`,'doc','Diverifikasi atasan langsung'),
+   card('Laporan Saya',S.logs.filter(l=>l.pid==p.id).map(l=>`<div class="row"><div><b>${l.k}</b><small>${l.t}</small></div>${st(l.st)}</div>`).join('')||'<p>Belum ada laporan.</p>','check')),
+ 'Penilaian Diri':()=>{const turn=myTurn(p);const man=rows(p,'self').filter(r=>!r.d.auto);const sa=skorAkhir(p);
+  return cols(card('Penilaian Diri · '+PERIODE,ps.st==0?tbl(['Indikator','Nilai saya'],man.map(r=>[r.d.n,skala('sf',r.k,ps.self[r.k])]))+`<div style="margin-top:12px">${bt('Kirim Penilaian Diri','nilaiAksi('+p.id+',1)','g')}</div><div style="margin-top:10px">${note('Indikator otomatis (kehadiran, jurnal, laporan kerja, dll.) dihitung sistem; Anda hanya menilai indikator kualitatif.')}</div>`:tbl(['Indikator','Diri','Atasan'],man.map(r=>[r.d.n,(ps.self[r.k]||'—')+' / 5',ps.st>=2&&ps.ats[r.k]?ps.ats[r.k]+' / 5':'—'])),'edit',turn?'Silakan isi':'Tahap: '+TAHAP[ps.st]),
+   card('Status',`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${TAHAP.map((t,i)=>`<span class="tag ${ps.st>i?'ok':ps.st==i?'wa':''}">${i+1}. ${t.replace('Menunggu ','')}</span>`).join('')}</div>`+(ps.st==4?tbl(['Hasil','Isi'],[['Skor akhir','<b>'+sa+'</b>'],['Predikat',predTag(sa)],['Catatan atasan',ps.cat],['Rekomendasi',ps.rek]]):`<p>${ps.st==0?'Belum dikirim.':'Menunggu '+actName(p)+'.'}</p>`),'trophy'))},
+ 'Pembinaan Saya':()=>card('Tindak Lanjut untuk Saya',tbl(['Jenis','Kegiatan','Waktu','Status'],S.bina.filter(b=>b.pid==p.id).map(b=>[b.j,b.k,b.due,st(b.st)]).concat(S.bina.some(b=>b.pid==p.id)?[]:[['—','Belum ada tindak lanjut','','']])),'heart')
+ })};
+
+// ----- Aksi kinerja -----
+function addJab(){const k=v('j_k').trim().toUpperCase(),n=v('j_n').trim();if(!k||!n)return toast('Isi kode dan nama jabatan');if(JAB.find(j=>j.k==k))return toast('Kode jabatan sudah dipakai');const g=v('j_g');JAB.push({k,n,unit:v('j_u')||'—',lv:+v('j_l'),kel:g,at:v('j_a').split(' · ')[0]});TUGAS[k]={t:['(isi uraian tugas)'],w:['(isi wewenang)']};KPI[k]=(g=='Guru'?KPI.GMP:g=='Musyrif'?KPI.MSY:g=='Pimpinan'?KPI.KC:STAF).map(x=>[...x]);tab.addj=0;log('Menambah jabatan: '+n);toast('Jabatan '+n+' ditambahkan dengan KPI bawaan kelompok '+g)}
+function saveTugas(){const t=v('u_t').split('\n').map(x=>x.trim()).filter(Boolean),w=v('u_w').split('\n').map(x=>x.trim()).filter(Boolean);if(!t.length)return toast('Tugas pokok tidak boleh kosong');TUGAS[S.jb]={t,w};tab.edt=0;log('Mengubah uraian tugas: '+S.jb);toast('Uraian tugas disimpan')}
+function saveKpi(j){const L=KPI[j];const vals=[...document.querySelectorAll('.kb')].map(e=>+e.value);if(vals.some(x=>isNaN(x)||x<0))return toast('Bobot tidak valid');const s=vals.reduce((a,b)=>a+b,0);if(s!=100)return toast('Total bobot '+s+'%, harus 100%');vals.forEach((x,i)=>L[i][1]=x);log('Mengubah bobot KPI jabatan '+j);toast('Bobot KPI disimpan')}
+function addKpi(j){const k=v('k_add');if(!k)return;KPI[j].push([k,0]);toast(IND[k].n+' ditambahkan, atur bobotnya lalu simpan')}
+function delKpi(j,i){KPI[j].splice(i,1);toast('Indikator dihapus, sesuaikan bobot lalu simpan')}
+function addTarget(byAtasan){const pid=byAtasan?+v('t_pid'):me().id;const t=v('t_t').trim(),i=v('t_i').trim();if(!t||!i)return toast('Isi target dan indikator keberhasilan');S.tg.push({id:Date.now(),pid,misi:v('t_m').split(' · ')[0],t,ind:i,due:v('t_d')||'—',prog:0,st:byAtasan?'Disetujui':'Diajukan'});log((byAtasan?'Menetapkan':'Mengusulkan')+' target: '+t);toast(byAtasan?'Target ditetapkan':'Target diajukan ke atasan')}
+function tgDec(id,s){const t=S.tg.find(x=>x.id==id);t.st=s;log((s=='Disetujui'?'Menyetujui':'Menolak')+' target '+pg(t.pid).n+': '+t.t);toast('Target '+s.toLowerCase())}
+function updProg(id){const t=S.tg.find(x=>x.id==id);const n=+v('pg_'+id);if(isNaN(n)||n<0||n>100)return toast('Progres 0–100');t.prog=n;log('Memperbarui progres target: '+t.t+' '+n+'%');toast('Progres diperbarui ke '+n+'%')}
+function addLog(){const k=v('l_k').trim();if(!k)return toast('Isi kegiatan');const f=document.getElementById('l_b');S.logs.unshift({id:Date.now(),pid:me().id,t:'19 Nov 2026',k,tg:+v('l_t')||null,b:f&&f.files[0]?f.files[0].name:'—',st:'Menunggu'});log('Mengirim laporan kerja');toast('Laporan dikirim ke atasan')}
+function logDec(id,s){const l=S.logs.find(x=>x.id==id);l.st=s;log((s=='Terverifikasi'?'Memverifikasi':'Menolak')+' laporan kerja '+pg(l.pid).n);toast('Laporan '+s.toLowerCase())}
+function binaStep(id){const b=S.bina.find(x=>x.id==id);b.st=b.st=='Rencana'?'Berjalan':'Selesai';log('Tindak lanjut '+pg(b.pid).n+': '+b.st);toast('Status: '+b.st)}
+function addBina(){const k=v('b_k').trim();if(!k)return toast('Isi kegiatan');S.bina.push({id:Date.now(),pid:+v('b_p'),j:v('b_j'),k,pj:v('b_pj')||'—',due:v('b_d')||'—',st:'Rencana',src:'Ditambahkan '+ROLES[cur].u});log('Menambah tindak lanjut: '+v('b_j'));toast('Tindak lanjut ditambahkan')}
+
+// pegawai baru: jabatan & penilaian otomatis
+const _savePeg=savePeg;
+savePeg=function(){const n=P.length;_savePeg();if(P.length>n){const p=P[P.length-1];p.jab=p.peran.includes('Kepala')?'KC':p.peran.includes('Musyrif')?'MSY':p.peran.includes('Guru')?'GMP':'STU';pn(p.id)}};
+
+// ----- Dashboard -----
+const _dash=PAGES.dash;
+PAGES.dash=function(){
+ if(cur=='bph'){const sk=P.map(p=>skorSem(p)).filter(x=>x!=null);const avg=Math.round(sk.reduce((a,b)=>a+b,0)/sk.length*10)/10;const done=P.filter(p=>pn(p.id).st==4).length;const mine=P.filter(p=>myTurn(p));const hadir=Object.keys(S.hari).length;
+  return `<div class="card greet"><div><h2>Assalamu'alaikum, ${ROLES.bph.u}</h2><p>Ringkasan kinerja SDI ${CAB} · ${PERIODE}</p></div><span class="tag">BPH Yayasan</span></div>`+kp([['Pegawai dan Guru',P.length,'','users'],['Skor Sementara Rata-rata',avg,'indikator otomatis','chart'],['Penilaian Selesai',done+' / '+P.length,'','trophy'],['Hadir Hari Ini',hadir,Math.round(hadir/P.length*100)+'%','check'],['Menunggu Persetujuan BPH',mine.length,'penilaian Kepala/Admin MSDM','alert','',mine.length?'r':'']])+
+  (mine.length?hero(mine.length+' penilaian menunggu persetujuan Anda',mine.map(p=>p.n).join(', '),bt('Buka Penilaian',"S.np="+mine[0].id+";tab.nl='Form Penilaian';go('nilai')",'y')):'')+
+  cols(card('Kinerja per Unit',[...new Set(P.map(p=>p.unit))].map(u=>{const a=P.filter(p=>p.unit==u).map(skorSem).filter(x=>x!=null);const m=a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10:null;return `<div class="row"><small style="width:110px;color:var(--ink)">${u}</small>${bar(m)}</div>`}).join(''),'chart'),card('Progres Target per Misi',ORG.misi.map(m=>{const a=S.tg.filter(t=>t.misi==m[0]&&t.st=='Disetujui');const avg=a.length?Math.round(a.reduce((s,t)=>s+t.prog,0)/a.length):0;return `<div class="row"><div style="flex:1"><b>${m[0]}</b><small>${m[1]}</small></div>${bar(avg)}</div>`}).join(''),'home'),card('Tahap Penilaian',TAHAP.map((t,i)=>`<div class="row"><small style="width:150px;color:var(--ink)">${t}</small><div class="bar"><i style="width:${P.filter(p=>pn(p.id).st==i).length/P.length*100}%"></i></div><b>${P.filter(p=>pn(p.id).st==i).length}</b></div>`).join(''),'trophy'));}
+ let h=_dash();
+ if(cur=='gr'||cur=='stf'){const p=me(),ps=pn(p.id);return h+cols(card('Kinerja Saya',tbl(['Data','Isi'],[['Skor sementara',skorSem(p)??'—'],['Target kerja',S.tg.filter(t=>t.pid==p.id).length+' target'],['Penilaian',st(TAHAP[ps.st])]]),'trophy','',`<button class="btn s o" onclick="go('kinsaya')">Buka</button>`))}
+ if(['sa','kep','hrd'].includes(cur)){const L=bawahan();const mine=L.filter(p=>myTurn(p));const tgp=S.tg.filter(t=>t.st=='Diajukan'&&((cur=='kep'&&pg(t.pid).jab!='KC')||(cur=='sa'&&pg(t.pid).jab=='KC')));const lg=S.logs.filter(l=>l.st=='Menunggu'&&((cur=='kep'&&pg(l.pid).jab!='KC')||(cur=='sa'&&pg(l.pid).jab=='KC')));const done=P.filter(p=>pn(p.id).st==4).length;
+  h+=cols(card('Kinerja SDI · '+PERIODE,`<div class="row"><small style="width:150px;color:var(--ink)">Penilaian selesai</small>${bar(Math.round(done/P.length*100))}</div>`+[['Penilaian menunggu Anda',mine.length,'nilai'],['Target menunggu persetujuan',tgp.length,'target'],['Laporan kerja menunggu verifikasi',lg.length,'monitor']].map(x=>`<div class="row"><div><b>${x[0]}</b></div><div style="display:flex;gap:8px;align-items:center">${x[1]?st(x[1]+' menunggu'):'<span class="tag">0</span>'}<button class="btn s o" onclick="go('${x[2]}')">Buka</button></div></div>`).join(''),'trophy',ORG.prinsip.split('. ').slice(0,2).join('. ')+'.'))}
+ return h;
+};
+
+// ----- Laporan: tambah laporan kinerja & filter role -----
+const _lap=PAGES.lap;
+PAGES.lap=function(){
+ const L=[['Rekap kehadiran pegawai bulanan','Absensi','Excel'],['Daftar keterlambatan dan alpa','Absensi','Excel'],['Rekap cuti dan izin per pegawai','Cuti','Excel'],['Saldo cuti tahunan','Cuti','Excel'],['Beban mengajar per guru','Beban Mengajar','Excel'],['Rekap gaji per periode','Penggajian','Excel'],['Slip gaji massal','Penggajian','PDF'],['Daftar kontrak akan berakhir','Kontrak','Excel'],['Data induk pegawai lengkap','Pegawai','Excel'],['Rekap capaian KPI per pegawai dan unit','Kinerja','Excel'],['Hasil penilaian kinerja dan predikat','Kinerja','Excel'],['Rencana tindak lanjut dan pembinaan','Kinerja','Excel'],['Progres target kerja per misi','Kinerja','Excel']].filter(x=>cur=='keu'?x[1]=='Penggajian':(cur=='kep'||cur=='bph')?x[1]!='Penggajian':true);
+ return card('Laporan MSDM',tbl(['Laporan','Sumber','Format',''],L.map(x=>[x[0],x[1],x[2],`<button class="btn s o" onclick="toast('${x[0]} disiapkan (${x[2]})')">Unduh</button>`])),'chart','Semua laporan dapat difilter per periode, unit, dan status kerja')+(cur=='keu'?note('Role Bendahara hanya melihat laporan penggajian.'):'');
+};
+
+
+// =====================================================================
+// LIMIKO 21.0 · Akademik: sisi siswa dan wali, materi, kuis, ujian, poin, Gate Pass
+// Rantai: Data siswa → Presensi → Materi → Kuis → Ujian → Poin → Izin keluar
+// =====================================================================
+const KLS=[{k:'VII-A',wk:2},{k:'VII-B',wk:4},{k:'VIII-A',wk:1}];
+const SIS=[
+ {id:1,nis:'2601001',n:'Alya Putri',jk:'P',k:'VII-A',asr:'Asrama Putri 1',w:1},
+ {id:2,nis:'2601002',n:'Zahra Nabila',jk:'P',k:'VII-A',asr:'Asrama Putri 1',w:2},
+ {id:3,nis:'2601003',n:'Muhammad Rafi',jk:'L',k:'VII-A',asr:'Asrama Putra 2',w:3},
+ {id:4,nis:'2601004',n:'Farhan Maulana',jk:'L',k:'VII-A',asr:'Asrama Putra 2',w:4},
+ {id:5,nis:'2601005',n:'Aisyah Rahma',jk:'P',k:'VII-B',asr:'Asrama Putri 2',w:5},
+ {id:6,nis:'2601006',n:'Bilal Ramadhan',jk:'L',k:'VII-B',asr:'Asrama Putra 1',w:6},
+ {id:7,nis:'2601007',n:'Khadijah Salsabila',jk:'P',k:'VII-B',asr:'Asrama Putri 2',w:7},
+ {id:8,nis:'2501008',n:'Umar Faqih',jk:'L',k:'VIII-A',asr:'Asrama Putra 1',w:8},
+ {id:9,nis:'2501009',n:'Naufal Hendra',jk:'L',k:'VIII-A',asr:'Asrama Putra 1',w:1},
+ {id:10,nis:'2501010',n:'Salma Azzahra',jk:'P',k:'VIII-A',asr:'Asrama Putri 1',w:9}
+];
+const WALI=[{id:1,n:'Bapak Hendra Gunawan',hp:'0812-3000-1001',anak:[1,9]}];
+SIS.filter(s=>s.w>1).forEach(s=>WALI.push({id:s.w,n:'Orang tua '+s.n.split(' ')[0],hp:'0812-3000-10'+String(s.w).padStart(2,'0'),anak:[s.id]}));
+const MAPELG={1:'Tahfizh',2:'Matematika',4:'Bahasa Arab',9:'Fiqih'};
+const KKM=70;
+const RK={1:[12,1,0,0,0],2:[13,0,0,0,0],3:[9,3,1,0,0],4:[12,0,0,1,0],5:[13,0,0,0,0],6:[10,0,0,3,0],7:[12,1,0,0,0],8:[11,1,1,0,0],9:[11,0,2,0,0],10:[13,0,0,0,0]};
+const RH={1:[['18 Nov','Hadir','06.41'],['17 Nov','Hadir','06.43'],['16 Nov','Terlambat','07.12'],['15 Nov','Hadir','06.45'],['14 Nov','Hadir','06.44']],9:[['18 Nov','Izin','—'],['17 Nov','Izin','—'],['16 Nov','Hadir','06.50'],['15 Nov','Hadir','06.47'],['14 Nov','Hadir','06.49']]};
+const PK=[['Prestasi','Juara lomba tingkat lembaga',20],['Prestasi','Hafalan melebihi target',10],['Prestasi','Membantu teman dan adab terpuji',5],['Pelanggaran','Terlambat masuk kelas atau apel',-2],['Pelanggaran','Atribut atau seragam tidak sesuai',-3],['Pelanggaran','Tidak mengerjakan tugas',-5],['Pelanggaran','Terlambat kembali dari izin keluar',-5],['Pelanggaran','Keluar asrama tanpa izin',-15],['Pelanggaran','Perkelahian',-30]];
+const mk=(q,o,a)=>({q,o,a});
+const MT=[
+ {id:1,j:'Modul Matematika VII · Bilangan Bulat',mapel:'Matematika',g:2,kls:['VII-A','VII-B'],jenis:'PDF',t:'12 Nov 2026',d:'Operasi hitung bilangan bulat beserta contoh soal bertingkat.'},
+ {id:2,j:'Panduan Tajwid Juz 30 · Nun Sukun dan Tanwin',mapel:'Tahfizh',g:1,kls:['VII-A','VII-B','VIII-A'],jenis:'Video',t:'10 Nov 2026',d:'Video 12 menit dengan latihan membaca.'},
+ {id:3,j:'Kosakata Bahasa Arab · Bab 2 Al-Madrasah',mapel:'Bahasa Arab',g:4,kls:['VII-B'],jenis:'PDF',t:'9 Nov 2026',d:'Daftar mufradat dan latihan menyusun kalimat.'},
+ {id:4,j:'Fiqih Thaharah · Wudhu dan Tayammum',mapel:'Fiqih',g:9,kls:['VIII-A'],jenis:'Tautan',t:'5 Nov 2026',d:'Ringkasan materi dan tautan bacaan tambahan.'},
+ {id:5,j:'Persamaan Linear Satu Variabel',mapel:'Matematika',g:2,kls:['VIII-A'],jenis:'PDF',t:'3 Nov 2026',d:'Konsep dan latihan persamaan linear satu variabel.'}
+];
+const KZ=[
+ {id:1,jdl:'Kuis Bilangan Bulat',mapel:'Matematika',g:2,kls:['VII-A','VII-B'],pin:'482913',st:'Dibuka',soal:[mk('Hasil dari 12 + (−8) adalah ...',['4','20','−4','−20'],0),mk('(−5) × (−4) = ...',['−20','20','−9','9'],1),mk('Lawan dari −7 adalah ...',['−7','0','7','1/7'],2)]},
+ {id:2,jdl:'Kuis Tajwid: Hukum Nun Sukun',mapel:'Tahfizh',g:1,kls:['VII-A','VII-B','VIII-A'],pin:'730155',st:'Selesai',soal:[mk('Idzhar halqi terjadi bila nun sukun bertemu huruf ...',['Ba','Ha','Mim','Ya'],1),mk('Jumlah huruf idgham bighunnah adalah ...',['4','6','2','15'],0),mk('Iqlab berarti mengubah nun sukun menjadi ...',['Mim','Nun','Lam','Ra'],0)]},
+ {id:3,jdl:'Kuis Kosakata Bab 2',mapel:'Bahasa Arab',g:4,kls:['VII-B'],pin:'',st:'Draf',soal:[mk('Arti "madrasah" adalah ...',['Sekolah','Masjid','Pasar','Asrama'],0),mk('Arti "kitab" adalah ...',['Pena','Buku','Meja','Papan'],1)]}
+];
+const UJ=[
+ {id:1,jdl:'Ujian Tengah Semester Matematika',mapel:'Matematika',g:2,kls:['VII-A','VII-B'],tgl:'24 Nov 2026',mulai:'08.00',dur:60,pin:'',st:'Terjadwal',soal:[mk('Hasil dari 15 − (−9) adalah ...',['6','24','−24','−6'],1),mk('Suhu −3°C naik 8°C menjadi ...',['5°C','−11°C','11°C','−5°C'],0),mk('(−12) ÷ 4 = ...',['3','−3','48','−48'],1),mk('Nilai x pada x + 7 = 3 adalah ...',['10','−4','4','−10'],1)]},
+ {id:2,jdl:'Latihan Matematika (Assessment)',mapel:'Matematika',g:2,kls:['VII-A','VII-B'],tgl:'19 Nov 2026',mulai:'09.00',dur:45,pin:'906241',st:'Berlangsung',soal:[mk('Hasil dari 12 + 8 adalah ...',['16','18','20','22'],2),mk('7 × 6 = ...',['36','42','48','49'],1),mk('Bilangan prima terkecil adalah ...',['0','1','2','3'],2)]},
+ {id:3,jdl:'Ujian Fiqih Bab Thaharah',mapel:'Fiqih',g:9,kls:['VIII-A'],tgl:'12 Nov 2026',mulai:'08.00',dur:45,pin:'',st:'Selesai',soal:[mk('Air yang sah untuk bersuci disebut ...',['Air musta\'mal','Air mutlak','Air tercemar','Air kemasan'],1),mk('Tayammum dilakukan bila ...',['Malas','Tidak ada air atau sakit','Hujan','Dingin'],1),mk('Rukun wudhu yang pertama adalah ...',['Niat','Berkumur','Siwak','Doa'],0)]},
+ {id:4,jdl:'Ujian Tajwid Semester Ganjil',mapel:'Tahfizh',g:1,kls:['VIII-A'],tgl:'28 Nov 2026',mulai:'08.00',dur:40,pin:'',st:'Terjadwal',soal:[mk('Hukum nun sukun bertemu ba adalah ...',['Idzhar','Iqlab','Ikhfa','Idgham'],1),mk('Mad thabi\'i dibaca ...',['2 harakat','4 harakat','6 harakat','1 harakat'],0)]}
+];
+const AK={anak:1,fk:'Semua',fq:'',ss:1,play:null,exam:null,iv:null,draft:[],dh:{},rz:1,ru:3,fkl:'VII-A',
+ pl:[
+  {id:1,sid:1,t:'17 Nov',j:'Prestasi',k:'Hafalan melebihi target',p:10,oleh:'Ust. Ahmad Fauzi'},
+  {id:2,sid:1,t:'12 Nov',j:'Pelanggaran',k:'Atribut atau seragam tidak sesuai',p:-3,oleh:'Pak Dedi'},
+  {id:3,sid:2,t:'10 Nov',j:'Prestasi',k:'Juara lomba tingkat lembaga',p:20,oleh:'Ust. Hasan'},
+  {id:4,sid:2,t:'14 Nov',j:'Prestasi',k:'Membantu teman dan adab terpuji',p:5,oleh:'Ustzh. Siti Aminah'},
+  {id:5,sid:3,t:'18 Nov',j:'Pelanggaran',k:'Terlambat masuk kelas atau apel',p:-2,oleh:'Pak Dedi'},
+  {id:6,sid:6,t:'05 Nov',j:'Pelanggaran',k:'Keluar asrama tanpa izin',p:-15,oleh:'Ust. Ridwan'},
+  {id:7,sid:6,t:'11 Nov',j:'Pelanggaran',k:'Keluar asrama tanpa izin',p:-15,oleh:'Ust. Ridwan'},
+  {id:8,sid:6,t:'13 Nov',j:'Pelanggaran',k:'Tidak mengerjakan tugas',p:-5,oleh:'Ustzh. Nur Aini'},
+  {id:9,sid:6,t:'16 Nov',j:'Pelanggaran',k:'Atribut atau seragam tidak sesuai',p:-3,oleh:'Pak Dedi'},
+  {id:10,sid:8,t:'15 Nov',j:'Prestasi',k:'Hafalan melebihi target',p:10,oleh:'Ust. Ahmad Fauzi'},
+  {id:11,sid:9,t:'14 Nov',j:'Prestasi',k:'Membantu teman dan adab terpuji',p:5,oleh:'Ust. Ridwan'},
+  {id:12,sid:9,t:'16 Nov',j:'Pelanggaran',k:'Terlambat masuk kelas atau apel',p:-2,oleh:'Pak Dedi'}
+ ],
+ hari:{1:'Hadir',2:'Hadir',3:'Terlambat',4:'Hadir',5:'Hadir',6:'Sakit',7:'Hadir',8:'Hadir',9:'Izin',10:'Hadir'},
+ baca:{1:[2],2:[1,2],3:[1]},
+ hk:[{sid:1,kz:2,skor:67,t:'12 Nov'},{sid:2,kz:2,skor:100,t:'12 Nov'},{sid:3,kz:2,skor:67,t:'12 Nov'},{sid:4,kz:2,skor:100,t:'12 Nov'},{sid:5,kz:2,skor:100,t:'12 Nov'},{sid:6,kz:2,skor:67,t:'12 Nov'},{sid:8,kz:2,skor:100,t:'12 Nov'},{sid:9,kz:2,skor:67,t:'12 Nov'},{sid:10,kz:2,skor:100,t:'12 Nov'},{sid:2,kz:1,skor:100,t:'18 Nov'},{sid:3,kz:1,skor:67,t:'18 Nov'}],
+ uh:[{sid:8,uj:3,skor:100,t:'12 Nov'},{sid:9,uj:3,skor:67,t:'12 Nov'},{sid:10,uj:3,skor:100,t:'12 Nov'},{sid:2,uj:2,skor:100,t:'19 Nov'}],
+ notif:[
+  {w:1,t:'17 Nov',x:'Alya Putri mendapat poin +10: Hafalan melebihi target'},
+  {w:1,t:'16 Nov',x:'Naufal Hendra tercatat −2: Terlambat masuk kelas atau apel'},
+  {w:1,t:'12 Nov',x:'Alya Putri tercatat −3: Atribut atau seragam tidak sesuai'}
+ ],
+ gp:[
+  {id:1,sid:1,j:'Berobat',tujuan:'Kontrol ke dokter gigi, RS Permata',kel:'19 Nov 2026 · 10.00',kemb:'19 Nov 2026 · 14.00',dgn:'Dijemput wali',aju:'Wali',st:'Menunggu Wali Kelas',log:['Diajukan wali · Bapak Hendra Gunawan']},
+  {id:2,sid:9,j:'Keperluan Keluarga',tujuan:'Acara pernikahan kerabat di Ciamis',kel:'20 Nov 2026 · 08.00',kemb:'21 Nov 2026 · 17.00',dgn:'Dijemput wali',aju:'Siswa',st:'Menunggu Wali Murid',log:['Diajukan siswa · Naufal Hendra']},
+  {id:3,sid:3,j:'Berobat',tujuan:'Rujukan puskesmas oleh Poskestren',kel:'19 Nov 2026 · 09.00',kemb:'19 Nov 2026 · 12.00',dgn:'Diantar musyrif',aju:'Musyrif',st:'Sedang Keluar',log:['Diajukan musyrif · Ust. Ridwan','Disetujui wali kelas · Ustzh. Siti Aminah','Keluar gerbang 09.05 · Pak Dedi']},
+  {id:4,sid:6,j:'Belanja Kebutuhan',tujuan:'Membeli perlengkapan mandi di toko dekat pondok',kel:'18 Nov 2026 · 15.30',kemb:'18 Nov 2026 · 17.00',dgn:'Berkelompok, didampingi musyrif',aju:'Siswa',st:'Sudah Kembali',log:['Diajukan siswa · Bilal Ramadhan','Dikonfirmasi wali murid','Disetujui wali kelas · Ustzh. Nur Aini','Keluar gerbang 15.32 · Pak Dedi','Kembali 16.50 · Pak Dedi']},
+  {id:5,sid:8,j:'Kegiatan Luar',tujuan:'Lomba pidato di MAN, Kota Tasikmalaya',kel:'19 Nov 2026 · 13.00',kemb:'19 Nov 2026 · 17.00',dgn:'Didampingi guru',aju:'Guru',st:'Disetujui',log:['Diajukan guru · Ust. Ahmad Fauzi','Disetujui wali kelas · Ust. Ahmad Fauzi']}
+ ]
+};
+// ===== helper =====
+const sgt=(s,c)=>`<span class="tag ${c||''}">${s}</span>`;
+const sisBy=id=>SIS.find(x=>x.id==id);
+const waliBy=id=>WALI.find(x=>x.id==id);
+const wname=id=>(waliBy(id)||{n:'—'}).n;
+const klsBy=k=>KLS.find(x=>x.k==k);
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'—';
+const isSR=()=>cur=='sis'||cur=='wali';
+const sid=()=>cur=='sis'?1:cur=='wali'?AK.anak:null;
+const poinOf=id=>100+AK.pl.filter(x=>x.sid==id).reduce((a,x)=>a+x.p,0);
+const poinPred=p=>p>=110?['Teladan','ok']:p>=90?['Baik','ok']:p>=70?['Perlu Perhatian','wa']:['Perlu Pembinaan','no'];
+const poinTag=p=>{const x=poinPred(p);return sgt(x[0],x[1])};
+const pctH=id=>{const r=RK[id]||[13,0,0,0,0];return Math.round((r[0]+r[1])/13*100)};
+const hTag=s=>sgt(s,s=='Hadir'?'ok':s=='Alpa'?'no':s=='Izin'?'':'wa');
+const gpTag=s=>sgt(s,/Disetujui|Sudah Kembali/.test(s)?'ok':/Ditolak|Terlambat/.test(s)?'no':/Menunggu/.test(s)?'wa':'');
+const anakSel=()=>cur=='wali'?`<div class="card" style="padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Anak:</b><select style="width:auto;min-width:230px" onchange="AK.anak=+this.value;render()">${waliBy(1).anak.map(i=>`<option value="${i}" ${i==AK.anak?'selected':''}>${sisBy(i).n} · ${sisBy(i).k}</option>`).join('')}</select><small style="color:var(--mut)">Satu akun wali dapat menghubungkan beberapa anak.</small></div>`:'';
+const guruNama=pid=>pg(pid).n;
+const wkNama=k=>guruNama(klsBy(k).wk);
+const hasilKz=(s,k)=>AK.hk.find(h=>h.sid==s&&h.kz==k);
+const hasilUj=(s,u)=>AK.uh.find(h=>h.sid==s&&h.uj==u);
+const notifW=(sidv,x)=>AK.notif.unshift({w:sisBy(sidv).w,t:'19 Nov',x});
+
+// ===== Menu, role, hak akses =====
+(function(){
+ const at=MENU.findIndex(m=>m.k=='saya');
+ const G=()=>isSR()?'Portal Saya':'Akademik';
+ const T=(a,b,c)=>()=>cur=='sis'?a:cur=='wali'?b:c;
+ MENU.splice(at,0,
+  {k:'siswa',get g(){return G()},t:'Data Siswa dan Kelas',i:'users'},
+  {k:'hadirS',get g(){return G()},get t(){return T('Presensi Saya','Presensi Anak','Presensi Siswa')()},i:'check'},
+  {k:'materi',get g(){return G()},t:'Materi Pembelajaran',i:'book'},
+  {k:'kuis',get g(){return G()},t:'Kuis',i:'pen'},
+  {k:'ujian',get g(){return G()},get t(){return T('Ujian Sekolah','Nilai Ujian Anak','Ujian Sekolah')()},i:'doc'},
+  {k:'poin',get g(){return G()},get t(){return T('Poin Saya','Poin Anak','Poin Siswa')()},i:'trophy'},
+  {k:'gate',get g(){return G()},t:'Izin Keluar (Gate Pass)',i:'exit'});
+})();
+Object.defineProperty(MENU.find(m=>m.k=='dash'),'t',{get(){return isSR()||cur=='ptg'?'Beranda':'Dashboard MSDM'}});
+ROLES.sis={n:'Siswa',s:'Siswa · Kelas VII-A',u:'Alya Putri',tp:'sis',d:'Portal siswa: presensi, materi, kuis, ujian, poin, izin keluar'};
+ROLES.wali={n:'Wali Murid',s:'Wali Murid',u:'Bapak Hendra Gunawan',tp:'sis',d:'Memantau presensi, poin, nilai; mengonfirmasi izin keluar anak'};
+ROLES.ptg={n:'Petugas Sekolah',s:'Petugas Gerbang / Piket',u:'Pak Dedi',tp:'peg',d:'Scan izin keluar, mencatat poin, memantau presensi'};
+const AKS=['siswa','hadirS','materi','kuis','ujian','poin','gate'];
+PERM.sa.push(...AKS);PERM.kep.push(...AKS);
+PERM.hrd.push('siswa','hadirS','materi','poin','gate');
+PERM.gr.push(...AKS);
+PERM.sis=['dash','hadirS','materi','kuis','ujian','poin','gate'];
+PERM.wali=['dash','hadirS','materi','kuis','ujian','poin','gate'];
+PERM.ptg=['dash','hadirS','poin','gate'];
+Object.assign(AKSI,{siswa:'Lihat · Tambah (Admin)',hadirS:'Input (guru) · Lihat',materi:'Unggah (guru) · Lihat',kuis:'Buat (guru) · Kerjakan (siswa)',ujian:'Buat (guru) · Kerjakan (siswa)',poin:'Catat · Lihat',gate:'Ajukan · Setujui · Scan gerbang'});
+
+// ===== Halaman: Data siswa =====
+PAGES.siswa=function(){
+ const ed=['hrd','sa','kep'].includes(cur);
+ return hero('Data Siswa dan Kelas','Satu data siswa untuk presensi, poin, kuis, ujian, dan izin keluar. Setiap siswa terhubung ke akun wali murid.',ed?bt('+ Tambah Siswa',"tab.sw='Tambah Siswa';render()",'y'):'')+TABS('sw',{
+ 'Daftar Siswa':()=>{const L=SIS.filter(s=>(AK.fk=='Semua'||s.k==AK.fk)&&(!AK.fq||s.n.toLowerCase().includes(AK.fq.toLowerCase())));
+  return card('Daftar Siswa',`<div class="fg" style="margin-bottom:12px">${fld('Cari nama',`<input value="${AK.fq}" placeholder="Ketik nama..." onchange="AK.fq=this.value;render()">`)}${fld('Kelas',sel('fkl_s',['Semua',...KLS.map(k=>k.k)],AK.fk,"AK.fk=this.value;render()"))}</div>`+tbl(['NIS','Nama','Kelas','Asrama','Wali murid','Presensi','Poin',''],L.map(s=>[s.nis,`<b>${s.n}</b>`,s.k,s.asr,wname(s.w),pctH(s.id)+'%',poinOf(s.id)+' '+poinTag(poinOf(s.id)),`<button class="btn s o" onclick="AK.ss=${s.id};tab.sw='Profil Siswa';render()">Detail</button>`])),'users',L.length+' dari '+SIS.length+' siswa (data contoh)')},
+ 'Profil Siswa':()=>{const s=sisBy(AK.ss);const w=waliBy(s.w);
+  return cols(card(s.n,tbl(['Data','Isi'],[['NIS',s.nis],['Jenis kelamin',s.jk=='L'?'Laki-laki':'Perempuan'],['Kelas',s.k+' · wali kelas '+wkNama(s.k)],['Asrama',s.asr],['Wali murid',w.n+' · '+w.hp],['Presensi bulan ini',pctH(s.id)+'%'],['Poin',poinOf(s.id)+' '+poinTag(poinOf(s.id))]]),'user','Pilih siswa lain dari Daftar Siswa'),
+   card('Riwayat Poin',AK.pl.filter(x=>x.sid==s.id).map(x=>`<div class="row"><div><b>${x.k}</b><small>${x.t} · ${x.oleh}</small></div>${sgt((x.p>0?'+':'')+x.p,x.p>0?'ok':'no')}</div>`).join('')||'<p>Belum ada catatan poin.</p>','trophy'),
+   card('Hasil Kuis dan Ujian',tbl(['Jenis','Nama','Skor'],[...AK.hk.filter(h=>h.sid==s.id).map(h=>['Kuis',KZ.find(k=>k.id==h.kz).jdl,sgt(h.skor,h.skor>=KKM?'ok':'no')]),...AK.uh.filter(h=>h.sid==s.id).map(h=>['Ujian',UJ.find(u=>u.id==h.uj).jdl,sgt(h.skor,h.skor>=KKM?'ok':'no')])]),'chart','KKM '+KKM))},
+ 'Kelas dan Wali Kelas':()=>card('Kelas dan Wali Kelas',tbl(['Kelas','Wali kelas','Siswa','Presensi rata-rata','Rata-rata kuis','Rata-rata ujian','Rata-rata poin'],KLS.map(k=>{const S=SIS.filter(s=>s.k==k.k).map(s=>s.id);return [`<b>${k.k}</b>`,guruNama(k.wk),S.length,avg(S.map(pctH))+'%',avg(AK.hk.filter(h=>S.includes(h.sid)).map(h=>h.skor)),avg(AK.uh.filter(h=>S.includes(h.sid)).map(h=>h.skor)),avg(S.map(poinOf))]})),'grid','Wali kelas menyetujui izin keluar siswa kelasnya'),
+ 'Tambah Siswa':ed?()=>card('Tambah Siswa',`<div class="fg">${fld('Nama lengkap',inp('s_n'))}${fld('Jenis kelamin',sel('s_jk',['Laki-laki','Perempuan']))}${fld('Kelas',sel('s_k',KLS.map(k=>k.k)))}${fld('Asrama',inp('s_a','text','','Asrama Putra 1'))}${fld('Nama wali murid',inp('s_w'))}${fld('No. HP wali',inp('s_hp'))}</div><div style="margin-top:12px">${bt('Simpan Siswa','saveSiswa()','g')}</div><div style="margin-top:10px">${note('Akun siswa dan akun wali murid dibuat otomatis. Wali yang sudah punya akun cukup dihubungkan ke anak baru.')}</div>`,'plus'):null
+ })};
+function saveSiswa(){if(!v('s_n').trim()||!v('s_w').trim())return toast('Isi nama siswa dan wali murid');const id=SIS.length+1,wid=WALI.length+1;WALI.push({id:wid,n:v('s_w'),hp:v('s_hp')||'—',anak:[id]});SIS.push({id,nis:'26010'+String(id).padStart(2,'0'),n:v('s_n'),jk:v('s_jk')=='Perempuan'?'P':'L',k:v('s_k'),asr:v('s_a')||'—',w:wid});RK[id]=[0,0,0,0,0];AK.hari[id]='Hadir';log('Menambah siswa: '+v('s_n'));tab.sw='Daftar Siswa';toast('Siswa ditambahkan, akun siswa dan wali dibuat')}
+
+// ===== Halaman: Presensi siswa =====
+PAGES.hadirS=function(){
+ if(isSR()){const s=sisBy(sid()),r=RK[s.id],h=AK.hari[s.id];const rh=[[ '19 Nov',h,'—'],...(RH[s.id]||[['18 Nov','Hadir','06.41'],['17 Nov','Hadir','06.43'],['16 Nov','Hadir','06.40'],['15 Nov','Hadir','06.45']])];
+  return anakSel()+kp([['Hari Ini',h,'Presensi sekolah '+s.k,'check','',h=='Hadir'?'':'r'],['Kehadiran Bulan Ini',pctH(s.id)+'%','dari 13 hari sekolah','chart'],['Terlambat',r[1]+'×','','clock','',r[1]?'r':''],['Izin / Sakit',r[2]+' / '+r[3],'','cal'],['Alpa',r[4],'','alert','',r[4]?'r':''] ])+cols(card('Riwayat 5 Hari Terakhir',tbl(['Tanggal','Status','Jam masuk'],rh.slice(0,6).map(x=>[x[0],hTag(x[1]),x[2]])),'clock','Presensi lewat kartu RFID atau petugas'),card('Rekap November 2026',tbl(['Hadir','Terlambat','Izin','Sakit','Alpa'],[r]),'chart','13 hari sekolah'))+note('Wali murid menerima pemberitahuan bila anak alpa atau terlambat lebih dari tiga kali dalam sebulan.');}
+ const ed=['gr','kep','sa','hrd'].includes(cur);
+ return TABS('ph',{
+ 'Presensi Hari Ini':()=>{const L=SIS.filter(s=>s.k==AK.fkl);return card('Presensi Hari Ini · '+tgl,`<div class="fg" style="margin-bottom:12px">${fld('Kelas',sel('fkp',KLS.map(k=>k.k),AK.fkl,"AK.fkl=this.value;render()"))}</div>`+tbl(['Nama','Asrama','Status'],L.map(s=>[`<b>${s.n}</b>`,s.asr,ed?`<select style="width:auto" onchange="AK.hari[${s.id}]=this.value;log('Mengubah presensi ${s.n}: '+this.value)">${opt(['Hadir','Terlambat','Izin','Sakit','Alpa'],AK.hari[s.id])}</select>`:hTag(AK.hari[s.id])]))+(ed?`<div style="margin-top:12px">${bt('Simpan Presensi',"toast('Presensi "+AK.fkl+" disimpan')",'g')}</div>`:''),'check','Wali kelas atau guru mapel; kartu RFID mengisi otomatis')},
+ 'Rekap Bulanan':()=>card('Rekap Presensi November 2026',tbl(['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir'],SIS.map(s=>{const r=RK[s.id];return [`<b>${s.n}</b>`,s.k,r[0],r[1]?sgt(r[1]+'×','wa'):'0',r[2],r[3],r[4]?sgt(r[4],'no'):'0',pctH(s.id)+'%']})),'chart','13 hari sekolah','<button class="btn s o" onclick="toast(\'Rekap presensi siswa diekspor ke Excel\')">Ekspor Excel</button>')
+ })};
+
+// ===== Halaman: Materi =====
+PAGES.materi=function(){
+ if(isSR()){const s=sisBy(sid());const L=MT.filter(m=>m.kls.includes(s.k));const b=AK.baca[s.id]||[];
+  return anakSel()+card('Materi Kelas '+s.k,L.map(m=>`<div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${m.j}</b><small>${m.mapel} · ${guruNama(m.g)} · ${m.t} · ${m.jenis}</small><small>${m.d}</small></div>${b.includes(m.id)?sgt('Sudah dibaca','ok'):sgt('Baru','wa')}${cur=='sis'?`<button class="btn s" onclick="bacaMateri(${m.id})">Lihat Materi</button>`:''}</div>`).join('')||'<p>Belum ada materi.</p>','book',L.length+' materi tersedia')+(cur=='wali'?note('Wali murid dapat melihat daftar materi kelas anak; berkas hanya dibuka dari akun siswa.'):'');}
+ const gu=cur=='gr';const L=MT.filter(m=>!gu||m.g==ROLES.gr.pid);
+ return TABS('mt',{
+ 'Daftar Materi':()=>card('Daftar Materi',tbl(['Judul','Mapel','Guru','Kelas','Jenis','Diunggah','Dibaca siswa'],L.map(m=>{const n=SIS.filter(s=>m.kls.includes(s.k));const r=n.filter(s=>(AK.baca[s.id]||[]).includes(m.id)).length;return [`<b>${m.j}</b>`,m.mapel,guruNama(m.g),m.kls.join(', '),m.jenis,m.t,r+' / '+n.length]})),'book',gu?'Materi yang Anda unggah':L.length+' materi'),
+ 'Unggah Materi':gu?()=>card('Unggah Materi Baru',`<div class="fg">${fld('Judul materi',`<input value="${AK.dh.mj||''}" onchange="AK.dh.mj=this.value">`,1)}${fld('Mata pelajaran',`<input value="${MAPELG[ROLES.gr.pid]}" disabled>`)}${fld('Jenis',sel('m_t',['PDF','Video','Tautan']))}${fld('Deskripsi singkat',`<textarea id="m_d"></textarea>`,1)}${fld('Berkas','<input type="file">',1)}</div><div class="lab" style="margin-top:12px">Untuk kelas</div>${klsChk()}<div style="margin-top:12px">${bt('Unggah Materi','saveMateri()','g')}</div>`,'plus','Siswa kelas terpilih langsung melihat materi'):null
+ })};
+const klsChk=()=>`<div style="display:flex;gap:14px;flex-wrap:wrap">${KLS.map(k=>`<label style="display:flex;gap:6px;align-items:center;font-weight:600;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" style="width:auto" ${(AK.dh.kls||[]).includes(k.k)?'checked':''} onchange="togK('${k.k}',this.checked)"> ${k.k}</label>`).join('')}</div>`;
+function togK(k,c){const a=AK.dh.kls||[];AK.dh.kls=c?[...new Set([...a,k])]:a.filter(x=>x!=k)}
+function bacaMateri(id){const a=AK.baca[1]=AK.baca[1]||[];if(!a.includes(id))a.push(id);const m=MT.find(x=>x.id==id);log('Membuka materi: '+m.j);toast('Materi dibuka: '+m.j)}
+function saveMateri(){const j=(AK.dh.mj||'').trim();if(!j)return toast('Isi judul materi');if(!(AK.dh.kls||[]).length)return toast('Pilih minimal satu kelas');MT.unshift({id:MT.length+1,j,mapel:MAPELG[ROLES.gr.pid],g:ROLES.gr.pid,kls:AK.dh.kls,jenis:v('m_t'),t:'19 Nov 2026',d:v('m_d')||'—'});log('Mengunggah materi: '+j);AK.dh={};tab.mt='Daftar Materi';toast('Materi diunggah untuk '+MT[0].kls.join(', '))}
+
+// ===== Pembuat soal (dipakai kuis dan ujian) =====
+const soalBuilder=()=>`<div class="lab" style="margin-top:14px">Soal ke-${AK.draft.length+1}</div><div class="fg">${fld('Pertanyaan',inp('d_q'),1)}${[0,1,2,3].map(i=>fld('Pilihan '+'ABCD'[i],inp('d_o'+i))).join('')}${fld('Jawaban benar',sel('d_a',['A','B','C','D']))}</div><div style="margin-top:10px">${bt('+ Tambahkan Soal','addSoal()','o')}</div>${AK.draft.length?`<div style="margin-top:12px"><div class="lab">Soal yang sudah ditambahkan (${AK.draft.length})</div>${AK.draft.map((q,i)=>`<div class="row"><div><b>${i+1}. ${q.q}</b><small>Jawaban: ${'ABCD'[q.a]}. ${q.o[q.a]}</small></div><button class="btn s r" onclick="AK.draft.splice(${i},1);render()">Hapus</button></div>`).join('')}</div>`:''}`;
+function addSoal(){const q=v('d_q').trim(),o=[0,1,2,3].map(i=>v('d_o'+i).trim());if(!q||o.some(x=>!x))return toast('Isi pertanyaan dan keempat pilihan');AK.draft.push({q,o,a:'ABCD'.indexOf(v('d_a'))});render()}
+const qBlock=(q,i,ans)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${q.q}</b><div style="display:grid;gap:6px;margin-top:8px">${q.o.map((o,j)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)"><input type="radio" name="q${i}" style="width:auto" ${ans[i]===j?'checked':''} onchange="akAns(${i},${j})"> ${'ABCD'[j]}. ${o}</label>`).join('')}</div></div>`;
+function akAns(i,j){const a=AK.exam?AK.exam.ans:AK.play?AK.play.ans:null;if(!a)return;a[i]=j;const t=AK.exam?UJ.find(u=>u.id==AK.exam.uj).soal.length:KZ.find(k=>k.id==AK.play.kz).soal.length;const e=document.getElementById('prog');if(e)e.textContent=Object.keys(a).length+' / '+t+' terjawab'}
+const skorOf=(soal,ans)=>Math.round(soal.filter((q,i)=>ans[i]===q.a).length/soal.length*100);
+const headDraft=(pre,extra)=>`<div class="fg">${fld('Judul',`<input value="${AK.dh[pre+'j']||''}" onchange="AK.dh['${pre}j']=this.value">`,1)}${extra||''}</div><div class="lab" style="margin-top:12px">Untuk kelas</div>${klsChk()}`;
+const rekapBox=(o,type)=>{if(!o)return note('Belum ada data untuk direkap.');const R=type=='kz'?AK.hk:AK.uh,key=type=='kz'?'kz':'uj';const rows=SIS.filter(s=>o.kls.includes(s.k)).map(s=>{const r=R.find(x=>x.sid==s.id&&x[key]==o.id);return [s,r?r.skor:null]});const sc=rows.filter(r=>r[1]!=null).map(r=>r[1]);
+ return kp([['Peserta',sc.length+' / '+rows.length,'sudah mengerjakan','users'],['Rata-rata',avg(sc),'','chart'],['Tertinggi',sc.length?Math.max(...sc):'—','','trophy'],['Tuntas (≥ '+KKM+')',sc.length?Math.round(sc.filter(x=>x>=KKM).length/sc.length*100)+'%':'—','','check']])+card('Nilai per Siswa',tbl(['Nama','Kelas','Skor','Keterangan'],rows.map(([s,k])=>[`<b>${s.n}</b>`,s.k,k==null?'—':k,k==null?sgt('Belum mengerjakan','wa'):sgt(k>=KKM?'Tuntas':'Belum tuntas',k>=KKM?'ok':'no')])),'chart',o.jdl,'<button class="btn s o" onclick="toast(\'Rekap nilai diekspor ke Excel\')">Ekspor Excel</button>')};
+
+// ===== Halaman: Kuis =====
+PAGES.kuis=function(){
+ if(cur=='sis')return kuisSiswa();
+ if(cur=='wali'){const s=sisBy(sid());const L=KZ.filter(k=>k.kls.includes(s.k)&&k.st!='Draf');return anakSel()+card('Hasil Kuis · '+s.n,tbl(['Kuis','Mapel','Status sesi','Skor'],L.map(k=>{const h=hasilKz(s.id,k.id);return [`<b>${k.jdl}</b>`,k.mapel,sgt(k.st,k.st=='Dibuka'?'wa':'ok'),h?sgt(h.skor,h.skor>=KKM?'ok':'no'):'—']})),'pen','Rata-rata '+avg(AK.hk.filter(h=>h.sid==s.id).map(h=>h.skor)))+note('Kuis latihan mandiri; skor tidak masuk nilai rapor.');}
+ const gu=cur=='gr';const L=KZ.filter(k=>!gu||k.g==ROLES.gr.pid);
+ return TABS('kzs',{
+ 'Daftar Kuis':()=>card('Daftar Kuis',tbl(['Kuis','Mapel','Kelas','Soal','PIN','Status',''],L.map(k=>[`<b>${k.jdl}</b>`,k.mapel,k.kls.join(', '),k.soal.length,k.pin||'—',sgt(k.st,k.st=='Dibuka'?'wa':k.st=='Selesai'?'ok':''),gu&&k.st!='Selesai'?`<button class="btn s ${k.st=='Dibuka'?'r':'g'}" onclick="sesiKuis(${k.id})">${k.st=='Dibuka'?'Tutup Sesi':'Buka Sesi'}</button>`:''])),'pen','Buka sesi untuk membuat PIN; siswa bergabung dengan PIN atau pindai QR'),
+ 'Buat Kuis':gu?()=>card('Buat Kuis Baru',headDraft('k',`${fld('Mata pelajaran',`<input value="${MAPELG[ROLES.gr.pid]}" disabled>`)}`)+soalBuilder()+`<div style="margin-top:14px">${bt('Simpan Kuis','saveKuis()','g')}</div>`,'plus'):null,
+ 'Rekap Kuis':()=>{const o=L.find(k=>k.id==AK.rz)||L[0];if(!o)return note('Belum ada kuis.');return card('Pilih Kuis',`<div class="fg">${fld('Kuis',`<select onchange="AK.rz=+this.value;render()">${L.map(k=>`<option value="${k.id}" ${k.id==o.id?'selected':''}>${k.jdl}</option>`).join('')}</select>`)}</div>`,'pen')+rekapBox(o,'kz')}
+ })};
+function sesiKuis(id){const k=KZ.find(x=>x.id==id);if(k.st=='Dibuka'){k.st='Selesai';log('Menutup sesi kuis: '+k.jdl);toast('Sesi kuis ditutup')}else{if(!k.pin)k.pin=String(100000+Math.floor(Math.random()*899999));k.st='Dibuka';log('Membuka sesi kuis: '+k.jdl);toast('Sesi dibuka. PIN: '+k.pin)}}
+function saveKuis(){const j=(AK.dh.kj||'').trim();if(!j)return toast('Isi judul kuis');if(!(AK.dh.kls||[]).length)return toast('Pilih minimal satu kelas');if(!AK.draft.length)return toast('Tambahkan minimal satu soal');KZ.push({id:KZ.length+1,jdl:j,mapel:MAPELG[ROLES.gr.pid],g:ROLES.gr.pid,kls:AK.dh.kls,pin:'',st:'Draf',soal:AK.draft});log('Membuat kuis: '+j);AK.draft=[];AK.dh={};tab.kzs='Daftar Kuis';toast('Kuis disimpan sebagai draf. Buka sesi untuk membuat PIN.')}
+function kuisSiswa(){
+ const s=sisBy(1);
+ if(AK.play){const k=KZ.find(x=>x.id==AK.play.kz);return card(k.jdl,`<div class="note">Kuis latihan: skor tidak memengaruhi nilai rapor.</div><div id="prog" style="margin-top:10px;font-weight:800;color:var(--blue)">${Object.keys(AK.play.ans).length} / ${k.soal.length} terjawab</div>${k.soal.map((q,i)=>qBlock(q,i,AK.play.ans)).join('')}<div style="margin-top:12px;display:flex;gap:8px">${bt('Kumpulkan Kuis','finishKuis()','g')}${bt('Batal',"AK.play=null;render()",'o')}</div>`,'pen',k.mapel+' · '+k.soal.length+' soal')}
+ const L=KZ.filter(k=>k.kls.includes(s.k)&&k.st!='Draf');
+ return TABS('kzi',{
+ 'Kuis Saya':()=>cols(card('Gabung Kuis',`<div class="fg">${fld('Kode PIN dari guru',inp('kz_pin','text','','6 angka'))}</div><div style="margin-top:12px">${bt('Gabung','joinKuis()','g')}</div><div style="margin-top:10px">${note('Contoh PIN untuk demo: 482913 (Kuis Bilangan Bulat).')}</div>`,'pen','Atau pindai QR sesi yang ditampilkan guru'),
+  card('Kuis untuk Kelas '+s.k,tbl(['Kuis','Mapel','Sesi','Skor'],L.map(k=>{const h=hasilKz(s.id,k.id);return [`<b>${k.jdl}</b>`,k.mapel,sgt(k.st,k.st=='Dibuka'?'wa':'ok'),h?sgt(h.skor,h.skor>=KKM?'ok':'no'):'—']})),'book'))
+ })}
+function joinKuis(){const p=v('kz_pin').trim();const k=KZ.find(x=>x.pin&&x.pin==p);if(!k)return toast('PIN tidak ditemukan');if(!k.kls.includes(sisBy(1).k))return toast('Kuis ini bukan untuk kelas Anda');if(k.st!='Dibuka')return toast('Sesi kuis sudah ditutup');if(hasilKz(1,k.id))return toast('Kuis ini sudah Anda kerjakan');AK.play={kz:k.id,ans:{}};render()}
+function finishKuis(){const k=KZ.find(x=>x.id==AK.play.kz);if(Object.keys(AK.play.ans).length<k.soal.length)return toast('Masih ada soal yang belum dijawab');const skor=skorOf(k.soal,AK.play.ans);AK.hk.push({sid:1,kz:k.id,skor,t:'19 Nov'});log('Mengerjakan kuis: '+k.jdl+' ('+skor+')');AK.play=null;toast('Kuis terkumpul. Skor Anda: '+skor)}
+
+// ===== Halaman: Ujian sekolah =====
+PAGES.ujian=function(){
+ if(cur=='sis')return ujianSiswa();
+ if(cur=='wali'){const s=sisBy(sid());const L=UJ.filter(u=>u.kls.includes(s.k));return anakSel()+card('Jadwal dan Nilai Ujian · '+s.n,tbl(['Ujian','Mapel','Tanggal','Status','Nilai'],L.map(u=>{const h=hasilUj(s.id,u.id);return [`<b>${u.jdl}</b>`,u.mapel,u.tgl+' · '+u.mulai,sgt(u.st,u.st=='Berlangsung'?'wa':u.st=='Selesai'?'ok':''),h?sgt(h.skor,h.skor>=KKM?'ok':'no'):'—']})),'doc','KKM '+KKM)+note('Nilai ujian sekolah terpisah dari poin dan presensi. Hasil resmi mengikuti rapor.');}
+ const gu=cur=='gr';const L=UJ.filter(u=>!gu||u.g==ROLES.gr.pid);
+ return hero('Ujian Sekolah','Paket soal, sesi ujian dengan PIN dari pengawas, pengerjaan di perangkat siswa, dan rekap nilai. Nilai ujian terpisah dari poin kredit dan presensi.')+TABS('ujs',{
+ 'Sesi Ujian':()=>card('Sesi Ujian',tbl(['Ujian','Mapel','Kelas','Jadwal','Durasi','Soal','PIN pengawas','Status',''],L.map(u=>[`<b>${u.jdl}</b>`,u.mapel,u.kls.join(', '),u.tgl+' · '+u.mulai,u.dur+' menit',u.soal.length,u.st=='Berlangsung'?`<b>${u.pin}</b>`:'—',sgt(u.st,u.st=='Berlangsung'?'wa':u.st=='Selesai'?'ok':''),gu&&u.st!='Selesai'?`<button class="btn s ${u.st=='Berlangsung'?'r':'g'}" onclick="sesiUjian(${u.id})">${u.st=='Berlangsung'?'Tutup Sesi':'Mulai Sesi'}</button>`:''])),'doc','PIN dibagikan pengawas di ruang ujian, bukan lewat aplikasi'),
+ 'Buat Ujian':gu?()=>card('Buat Ujian Baru',headDraft('u',`${fld('Mata pelajaran',`<input value="${MAPELG[ROLES.gr.pid]}" disabled>`)}${fld('Tanggal',`<input value="${AK.dh.utgl||'26 Nov 2026'}" onchange="AK.dh.utgl=this.value">`)}${fld('Jam mulai',`<input value="${AK.dh.umul||'08.00'}" onchange="AK.dh.umul=this.value">`)}${fld('Durasi (menit)',`<input type="number" value="${AK.dh.udur||60}" onchange="AK.dh.udur=this.value">`)}`)+soalBuilder()+`<div style="margin-top:14px">${bt('Simpan Ujian','saveUjian()','g')}</div>`,'plus'):null,
+ 'Rekap Nilai':()=>{const o=UJ.find(u=>u.id==AK.ru)&&L.includes(UJ.find(u=>u.id==AK.ru))?UJ.find(u=>u.id==AK.ru):L[0];if(!o)return note('Belum ada ujian.');return card('Pilih Ujian',`<div class="fg">${fld('Ujian',`<select onchange="AK.ru=+this.value;render()">${L.map(u=>`<option value="${u.id}" ${u.id==o.id?'selected':''}>${u.jdl}</option>`).join('')}</select>`)}</div>`,'doc')+rekapBox(o,'uj')}
+ })};
+function sesiUjian(id){const u=UJ.find(x=>x.id==id);if(u.st=='Berlangsung'){u.st='Selesai';log('Menutup sesi ujian: '+u.jdl);toast('Sesi ujian ditutup')}else{u.pin=String(100000+Math.floor(Math.random()*899999));u.st='Berlangsung';log('Memulai sesi ujian: '+u.jdl);toast('Sesi dimulai. PIN pengawas: '+u.pin)}}
+function saveUjian(){const j=(AK.dh.uj||'').trim();if(!j)return toast('Isi judul ujian');if(!(AK.dh.kls||[]).length)return toast('Pilih minimal satu kelas');if(!AK.draft.length)return toast('Tambahkan minimal satu soal');UJ.push({id:UJ.length+1,jdl:j,mapel:MAPELG[ROLES.gr.pid],g:ROLES.gr.pid,kls:AK.dh.kls,tgl:AK.dh.utgl||'26 Nov 2026',mulai:AK.dh.umul||'08.00',dur:+(AK.dh.udur||60),pin:'',st:'Terjadwal',soal:AK.draft});log('Membuat ujian: '+j);AK.draft=[];AK.dh={};tab.ujs='Sesi Ujian';toast('Ujian dijadwalkan')}
+function ujianSiswa(){
+ const s=sisBy(1);
+ if(AK.exam){const u=UJ.find(x=>x.id==AK.exam.uj);return card(u.jdl,`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div id="prog" style="font-weight:800;color:var(--blue)">${Object.keys(AK.exam.ans).length} / ${u.soal.length} terjawab</div><span class="tag wa" style="font-size:13px">Sisa waktu <b id="tmr">${fmtSisa()}</b></span></div>${u.soal.map((q,i)=>qBlock(q,i,AK.exam.ans)).join('')}<div style="margin-top:12px">${bt('Kumpulkan Assessment','finishUjian(false)','g')}</div><div style="margin-top:10px">${note('Jawaban tersimpan di perangkat dan dikumpulkan otomatis saat waktu habis.')}</div>`,'doc',u.mapel+' · '+u.dur+' menit')}
+ const L=UJ.filter(u=>u.kls.includes(s.k));
+ return card('Sesi Ujian Kelas '+s.k,`<div class="note" style="margin-bottom:12px">Nilai ujian terpisah dari poin kredit dan presensi. Masukkan PIN dari pengawas untuk memulai. Contoh PIN demo: 906241.</div>`+L.map(u=>{const h=hasilUj(s.id,u.id);return `<div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${u.jdl}</b><small>${u.mapel} · ${u.tgl} · ${u.mulai} · ${u.dur} menit · ${u.soal.length} soal</small></div>${h?sgt('Nilai '+h.skor,h.skor>=KKM?'ok':'no'):u.st=='Berlangsung'?`<input id="pin_${u.id}" placeholder="PIN pengawas" style="width:150px"><button class="btn s g" onclick="startUjian(${u.id})">Masuk Ujian</button>`:sgt(u.st,u.st=='Selesai'?'no':'')}</div>`}).join(''),'doc',L.length+' ujian')}
+const fmtSisa=()=>{const l=Math.max(0,AK.exam.end-Date.now());return String(Math.floor(l/60000)).padStart(2,'0')+':'+String(Math.floor(l%60000/1000)).padStart(2,'0')};
+function startUjian(id){const u=UJ.find(x=>x.id==id);if(v('pin_'+id).trim()!=u.pin)return toast('PIN salah. Tanyakan kepada pengawas.');AK.exam={uj:id,ans:{},end:Date.now()+u.dur*60000};clearInterval(AK.iv);AK.iv=setInterval(()=>{if(!AK.exam){clearInterval(AK.iv);return}const e=document.getElementById('tmr');if(e)e.textContent=fmtSisa();if(AK.exam.end-Date.now()<=0)finishUjian(true)},1000);log('Memulai ujian: '+u.jdl);render()}
+function finishUjian(auto){const u=UJ.find(x=>x.id==AK.exam.uj);const skor=skorOf(u.soal,AK.exam.ans);AK.uh.push({sid:1,uj:u.id,skor,t:'19 Nov'});clearInterval(AK.iv);AK.exam=null;log('Mengumpulkan ujian: '+u.jdl);toast((auto?'Waktu habis. ':'')+'Assessment terkumpul. Nilai: '+skor)}
+
+// ===== Halaman: Poin siswa =====
+PAGES.poin=function(){
+ if(isSR()){const s=sisBy(sid());const p=poinOf(s.id);const H=AK.pl.filter(x=>x.sid==s.id);
+  return anakSel()+kp([['Poin Saat Ini',p,poinPred(p)[0],'trophy','',p<70?'r':''],['Prestasi',H.filter(x=>x.p>0).length+'×','+'+H.filter(x=>x.p>0).reduce((a,x)=>a+x.p,0)+' poin','check'],['Pelanggaran',H.filter(x=>x.p<0).length+'×',H.filter(x=>x.p<0).reduce((a,x)=>a+x.p,0)+' poin','alert','',H.some(x=>x.p<0)?'r':'']])+cols(card('Riwayat Poin',H.map(x=>`<div class="row"><div><b>${x.k}</b><small>${x.t} · dicatat ${x.oleh}</small></div>${sgt((x.p>0?'+':'')+x.p,x.p>0?'ok':'no')}</div>`).join('')||'<p>Belum ada catatan.</p>','trophy','Poin awal 100 setiap semester'),card('Aturan Poin',tbl(['Predikat','Rentang'],[[sgt('Teladan','ok'),'≥ 110'],[sgt('Baik','ok'),'90–109'],[sgt('Perlu Perhatian','wa'),'70–89'],[sgt('Perlu Pembinaan','no'),'< 70']]),'shield','Poin kredit terpisah dari nilai ujian'))+(cur=='wali'&&p<70?note('Poin anak di bawah 70: wali murid akan dihubungi wali kelas untuk pembinaan bersama.'):'');}
+ const ed=['gr','ptg','kep','sa'].includes(cur);
+ return TABS('pn',{
+ 'Rekap Poin':()=>card('Rekap Poin Siswa',tbl(['Nama','Kelas','Prestasi','Pelanggaran','Poin','Predikat'],SIS.slice().sort((a,b)=>poinOf(a.id)-poinOf(b.id)).map(s=>{const H=AK.pl.filter(x=>x.sid==s.id);return [`<b>${s.n}</b>`,s.k,'+'+H.filter(x=>x.p>0).reduce((a,x)=>a+x.p,0),H.filter(x=>x.p<0).reduce((a,x)=>a+x.p,0),`<b>${poinOf(s.id)}</b>`,poinTag(poinOf(s.id))]})),'trophy','Diurutkan dari poin terendah agar siswa yang perlu dibina tampak lebih dulu'),
+ 'Catat Poin':ed?()=>card('Catat Poin Siswa',`<div class="fg">${fld('Siswa',`<select id="pt_s">${SIS.map(s=>`<option value="${s.id}">${s.n} · ${s.k}</option>`).join('')}</select>`)}${fld('Kategori',`<select id="pt_k">${PK.map((x,i)=>`<option value="${i}">${x[0]} · ${x[1]} (${x[2]>0?'+':''}${x[2]})</option>`).join('')}</select>`,1)}${fld('Catatan (opsional)',inp('pt_c'),1)}</div><div style="margin-top:12px">${bt('Simpan Catatan','catatPoin()','g')}</div><div style="margin-top:10px">${note('Wali murid menerima pemberitahuan setiap ada catatan poin. Poin di bawah 70 menandai siswa untuk pembinaan wali kelas.')}</div>`,'plus'):null,
+ 'Aturan Poin':()=>card('Daftar Kategori Poin',tbl(['Jenis','Kategori','Poin'],PK.map(x=>[sgt(x[0],x[0]=='Prestasi'?'ok':'no'),x[1],x[2]>0?'+'+x[2]:x[2]])),'shield','Nilai poin diatur Kepala Cabang')
+ })};
+function catatPoin(){const s=sisBy(+v('pt_s')),x=PK[+v('pt_k')];AK.pl.unshift({id:Date.now(),sid:s.id,t:'19 Nov',j:x[0],k:x[1]+(v('pt_c')?' ('+v('pt_c')+')':''),p:x[2],oleh:ROLES[cur].u});notifW(s.id,s.n+(x[2]>0?' mendapat poin +':' tercatat ')+x[2]+': '+x[1]);log('Mencatat poin '+s.n+': '+x[1]);const p=poinOf(s.id);toast('Poin '+s.n+' kini '+p+' ('+poinPred(p)[0]+'); wali diberi tahu')}
+
+// ===== Halaman: Gate Pass =====
+const gpRow=(g,act)=>{const s=sisBy(g.sid);return [`<b>${s.n}</b>`,s.k,g.j,`<small>${g.tujuan}</small>`,g.kel,g.kemb,`<small>${g.dgn}</small>`,gpTag(g.st),`<small>${g.log.join('<br>')}</small>`,act||'']};
+const gpH=['Siswa','Kelas','Jenis','Tujuan','Keluar','Kembali','Pendamping','Status','Jejak',''];
+const canApp=g=>g.st=='Menunggu Wali Kelas'&&(cur=='kep'||cur=='sa'||(cur=='gr'&&klsBy(sisBy(g.sid).k).wk==ROLES.gr.pid));
+const gpForm=(by)=>`<div class="fg">${by=='wali'?fld('Anak',`<select id="g_s">${waliBy(1).anak.map(i=>`<option value="${i}">${sisBy(i).n} · ${sisBy(i).k}</option>`).join('')}</select>`):''}${fld('Jenis izin',sel('g_j',['Berobat','Keperluan Keluarga','Belanja Kebutuhan','Kegiatan Luar']))}${fld('Pendamping',sel('g_d',['Dijemput wali','Diantar musyrif','Didampingi guru','Berkelompok, didampingi musyrif']))}${fld('Waktu keluar',inp('g_k','text','19 Nov 2026 · 15.30'))}${fld('Waktu kembali',inp('g_b','text','19 Nov 2026 · 17.00'))}${fld('Tujuan dan alasan',inp('g_t'),1)}</div><div style="margin-top:12px">${bt('Ajukan Izin',"gpAjukan('"+by+"')",'g')}</div><div style="margin-top:10px">${note(by=='wali'?'Diajukan wali murid: langsung diteruskan ke wali kelas.':'Diajukan siswa: wali murid mengonfirmasi dulu, lalu wali kelas menyetujui.')}</div>`;
+PAGES.gate=function(){
+ const alur=()=>card('Alur Izin Keluar',tbl(['Tahap','Pelaku','Keterangan'],[['1. Pengajuan','Siswa atau wali murid','Jenis izin, tujuan, waktu keluar dan kembali, pendamping'],['2. Konfirmasi wali','Wali murid','Wajib bila diajukan siswa; dilewati bila diajukan wali'],['3. Persetujuan','Wali kelas (atau Kepala Cabang)','Menyetujui atau menolak dengan jejak'],['4. Scan keluar','Petugas gerbang','Hanya izin berstatus Disetujui yang dapat keluar'],['5. Scan kembali','Petugas gerbang','Terlambat kembali otomatis menjadi pelanggaran −5 poin']]),'shield','Setiap tahap tercatat di jejak dan audit log');
+ if(cur=='sis'){const L=AK.gp.filter(g=>g.sid==1);return TABS('gp'+cur,{'Izin Saya':()=>card('Izin Keluar Saya',tbl(gpH.slice(0,9),L.map(g=>gpRow(g).slice(0,9))),'exit'),'Ajukan Izin':()=>card('Ajukan Izin Keluar',gpForm('siswa'),'plus'),'Alur dan Aturan':alur})}
+ if(cur=='wali'){const A=waliBy(1).anak;const need=AK.gp.filter(g=>A.includes(g.sid)&&g.st=='Menunggu Wali Murid');return TABS('gp'+cur,{'Perlu Konfirmasi':()=>card('Menunggu Konfirmasi Anda',need.length?tbl(gpH,need.map(g=>gpRow(g,`<button class="btn s g" onclick="gpDec(${g.id},1)">Konfirmasi</button> <button class="btn s r" onclick="gpDec(${g.id},0)">Tolak</button>`))):'<p>Tidak ada pengajuan yang menunggu.</p>','exit','Pengajuan dari anak'),'Ajukan Izin':()=>card('Ajukan Izin untuk Anak',gpForm('wali'),'plus'),'Riwayat':()=>card('Riwayat Izin Anak',tbl(gpH.slice(0,9),AK.gp.filter(g=>A.includes(g.sid)).map(g=>gpRow(g).slice(0,9))),'clock'),'Alur dan Aturan':alur})}
+ if(cur=='ptg'){const go=AK.gp.filter(g=>g.st=='Disetujui'||g.st=='Sedang Keluar');return hero('Scan Gerbang','Hanya izin yang disetujui yang dapat dicatat keluar. Catat kembali saat siswa tiba; keterlambatan otomatis menjadi poin pelanggaran.')+TABS('gp'+cur,{'Scan Gerbang':()=>card('Izin Aktif Hari Ini',`<div class="fg" style="margin-bottom:12px">${fld('Jam pencatatan',inp('sc_j','text','15.00'))}</div>`+tbl(gpH,go.map(g=>gpRow(g,g.st=='Disetujui'?`<button class="btn s g" onclick="gpScan(${g.id},'k')">Catat Keluar</button>`:`<button class="btn s" onclick="gpScan(${g.id},'b')">Catat Kembali</button>`))),'exit','Simulasi pindai QR atau kartu RFID siswa'),'Semua Izin':()=>card('Semua Izin Keluar',tbl(gpH.slice(0,9),AK.gp.map(g=>gpRow(g).slice(0,9))),'doc'),'Alur dan Aturan':alur})}
+ const wait=AK.gp.filter(g=>g.st=='Menunggu Wali Kelas');
+ return TABS('gp'+cur,{'Persetujuan':()=>card('Menunggu Persetujuan Wali Kelas',wait.length?tbl(gpH,wait.map(g=>gpRow(g,canApp(g)?`<button class="btn s g" onclick="gpDec(${g.id},1)">Setujui</button> <button class="btn s r" onclick="gpDec(${g.id},0)">Tolak</button>`:'<small>Bukan kelas Anda</small>'))):'<p>Tidak ada izin yang menunggu.</p>','exit',cur=='gr'?'Anda menyetujui izin siswa kelas yang Anda walikan':'Kepala Cabang dapat menyetujui semua kelas'),'Semua Izin':()=>card('Semua Izin Keluar',tbl(gpH.slice(0,9),AK.gp.map(g=>gpRow(g).slice(0,9))),'doc',AK.gp.filter(g=>g.st=='Sedang Keluar').length+' siswa sedang di luar'),'Alur dan Aturan':alur})};
+function gpAjukan(by){const sidv=by=='wali'?+v('g_s'):1;if(!v('g_t').trim())return toast('Isi tujuan dan alasan');const s=sisBy(sidv);AK.gp.unshift({id:AK.gp.length+1+Math.floor(Math.random()*1000),sid:sidv,j:v('g_j'),tujuan:v('g_t'),kel:v('g_k'),kemb:v('g_b'),dgn:v('g_d'),aju:by=='wali'?'Wali':'Siswa',st:by=='wali'?'Menunggu Wali Kelas':'Menunggu Wali Murid',log:['Diajukan '+(by=='wali'?'wali · '+ROLES.wali.u:'siswa · '+s.n)]});log('Mengajukan izin keluar: '+s.n);tab['gp'+cur]=by=='wali'?'Riwayat':'Izin Saya';toast(by=='wali'?'Izin diajukan, menunggu wali kelas':'Izin diajukan, menunggu konfirmasi wali murid')}
+function gpDec(id,ok){const g=AK.gp.find(x=>x.id==id),s=sisBy(g.sid),who=ROLES[cur].u;if(g.st=='Menunggu Wali Murid'){g.st=ok?'Menunggu Wali Kelas':'Ditolak';g.log.push((ok?'Dikonfirmasi wali murid · ':'Ditolak wali murid · ')+who)}else{g.st=ok?'Disetujui':'Ditolak';g.log.push((ok?'Disetujui wali kelas · ':'Ditolak · ')+who);notifW(g.sid,'Izin keluar '+s.n+' '+(ok?'disetujui':'ditolak')+' ('+g.j+')')}log((ok?'Menyetujui':'Menolak')+' izin keluar '+s.n);toast(ok?'Izin '+(g.st=='Disetujui'?'disetujui':'diteruskan ke wali kelas'):'Izin ditolak')}
+function gpScan(id,k){const g=AK.gp.find(x=>x.id==id),s=sisBy(g.sid),jam=v('sc_j')||'15.00';if(k=='k'){g.st='Sedang Keluar';g.log.push('Keluar gerbang '+jam+' · '+ROLES[cur].u);notifW(g.sid,s.n+' keluar gerbang pukul '+jam);toast(s.n+' tercatat keluar '+jam)}else{const parts=g.kemb.split(' · ');const late=parts[0].startsWith('19 Nov')&&jam>parts[1];g.st=late?'Terlambat Kembali':'Sudah Kembali';g.log.push('Kembali '+jam+' · '+ROLES[cur].u+(late?' (terlambat dari '+parts[1]+')':''));if(late){AK.pl.unshift({id:Date.now(),sid:g.sid,t:'19 Nov',j:'Pelanggaran',k:'Terlambat kembali dari izin keluar',p:-5,oleh:'Sistem · '+ROLES[cur].u});notifW(g.sid,s.n+' terlambat kembali pukul '+jam+', poin −5')}else notifW(g.sid,s.n+' sudah kembali pukul '+jam);toast(late?s.n+' terlambat kembali; poin −5 dicatat':s.n+' tercatat kembali '+jam)}log('Scan gerbang '+(k=='k'?'keluar':'kembali')+': '+s.n)}
+
+// ===== Dashboard siswa, wali, petugas =====
+const _dash2=PAGES.dash;
+PAGES.dash=function(){
+ if(cur=='sis'||cur=='wali'){const s=sisBy(sid());const p=poinOf(s.id);const kz=KZ.filter(k=>k.kls.includes(s.k)&&k.st=='Dibuka'&&!hasilKz(s.id,k.id));const uj=UJ.filter(u=>u.kls.includes(s.k)&&u.st!='Selesai'&&!hasilUj(s.id,u.id));const gw=AK.gp.filter(g=>g.sid==s.id&&g.st!='Sudah Kembali'&&g.st!='Ditolak');const h=AK.hari[s.id];
+  const hd=`<div class="card greet"><div><h2>Assalamu'alaikum, ${ROLES[cur].u}</h2><p>${CAB} · ${cur=='wali'?'Memantau '+s.n+' · '+s.k:'Kelas '+s.k+' · '+s.asr}</p></div><span class="tag">${ROLES[cur].n}</span></div>`;
+  const notif=AK.notif.filter(n=>n.w==s.w||(cur=='sis'&&n.w==1&&/Alya/.test(n.x)));
+  return hd+anakSel()+kp([['Presensi Hari Ini',h,'Sekolah','check','',h=='Hadir'?'':'r'],['Poin',p,poinPred(p)[0],'trophy','',p<70?'r':''],cur=='sis'?['Kuis Menunggu',kz.length,kz.length?'Ada PIN dari guru':'','pen','',kz.length?'r':'']:['Rata-rata Kuis',avg(AK.hk.filter(x=>x.sid==s.id).map(x=>x.skor)),'','pen'],['Ujian Terdekat',uj.length,uj[0]?uj[0].jdl:'Tidak ada','doc'],['Izin Keluar Aktif',gw.length,gw[0]?gw[0].st:'','exit']])+
+  (uj.some(u=>u.st=='Berlangsung')&&cur=='sis'?hero('Sesi ujian sedang berlangsung',uj.filter(u=>u.st=='Berlangsung').map(u=>u.jdl).join(', ')+'. Masukkan PIN dari pengawas.',bt('Buka Ujian',"go('ujian')",'y')):'')+
+  (cur=='wali'&&AK.gp.some(g=>waliBy(1).anak.includes(g.sid)&&g.st=='Menunggu Wali Murid')?hero('Ada izin keluar menunggu konfirmasi Anda',AK.gp.filter(g=>waliBy(1).anak.includes(g.sid)&&g.st=='Menunggu Wali Murid').map(g=>sisBy(g.sid).n+': '+g.j).join(', '),bt('Buka Izin Keluar',"go('gate')",'y')):'')+
+  cols(card('Pemberitahuan',notif.slice(0,5).map(n=>`<div class="row"><div><b style="font-weight:600">${n.x}</b><small>${n.t} 2026</small></div></div>`).join('')||'<p>Belum ada pemberitahuan.</p>','bell'),
+   card('Aktivitas Belajar',`<div class="row"><div><b>Materi baru</b><small>${MT.filter(m=>m.kls.includes(s.k)&&!(AK.baca[s.id]||[]).includes(m.id)).length} belum dibaca</small></div><button class="btn s o" onclick="go('materi')">Buka</button></div><div class="row"><div><b>Kuis</b><small>${kz.length} sesi dibuka</small></div><button class="btn s o" onclick="go('kuis')">Buka</button></div><div class="row"><div><b>Poin</b><small>${p} · ${poinPred(p)[0]}</small></div><button class="btn s o" onclick="go('poin')">Buka</button></div>`,'book'));}
+ if(cur=='ptg'){const out=AK.gp.filter(g=>g.st=='Sedang Keluar'),ok=AK.gp.filter(g=>g.st=='Disetujui');
+  return `<div class="card greet"><div><h2>Assalamu'alaikum, ${ROLES.ptg.u}</h2><p>${CAB} · Petugas gerbang dan piket</p></div><span class="tag">${ROLES.ptg.n}</span></div>`+kp([['Izin Disetujui',ok.length,'siap keluar','exit'],['Sedang di Luar',out.length,'','alert','',out.length?'r':''],['Poin Dicatat Hari Ini',AK.pl.filter(x=>x.t=='19 Nov').length,'','trophy'],['Tidak Hadir Hari Ini',Object.values(AK.hari).filter(x=>x=='Izin'||x=='Sakit'||x=='Alpa').length,'','user']])+cols(card('Sedang di Luar',out.map(g=>`<div class="row"><div><b>${sisBy(g.sid).n}</b><small>${g.tujuan} · kembali ${g.kemb.split(' · ')[1]}</small></div>${gpTag(g.st)}</div>`).join('')||'<p>Tidak ada.</p>','exit','','<button class="btn s o" onclick="go(\'gate\')">Scan Gerbang</button>'),card('Input Cepat',`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" onclick="go('gate')">${I('exit')}&nbsp; Scan Gerbang</button><button class="btn o" onclick="go('poin')">${I('trophy')}&nbsp; Catat Poin</button><button class="btn o" onclick="go('hadirS')">${I('check')}&nbsp; Presensi Siswa</button></div>`,'plus'));}
+ let h=_dash2();
+ if(['gr','kep','sa','hrd'].includes(cur)){const wait=AK.gp.filter(g=>g.st=='Menunggu Wali Kelas'&&(cur=='hrd'?false:canApp(g)));const kz=KZ.filter(k=>k.st=='Dibuka').length,uj=UJ.filter(u=>u.st=='Berlangsung').length,low=SIS.filter(s=>poinOf(s.id)<70).length;
+  h+=cols(card('Akademik dan Kesiswaan',[['Izin keluar menunggu persetujuan',wait.length,'gate'],['Sesi kuis dibuka',kz,'kuis'],['Sesi ujian berlangsung',uj,'ujian'],['Siswa perlu pembinaan (poin < 70)',low,'poin']].filter(x=>can(x[2])).map(x=>`<div class="row"><div><b>${x[0]}</b></div><div style="display:flex;gap:8px;align-items:center">${x[1]?sgt(x[1],'wa'):'<span class="tag">0</span>'}<button class="btn s o" onclick="go('${x[2]}')">Buka</button></div></div>`).join(''),'users','Presensi, materi, kuis, ujian, poin, dan izin keluar'));}
+ return h;
+};
+
+
+render();
+</script>
